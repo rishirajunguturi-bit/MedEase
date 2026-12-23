@@ -1,0 +1,16 @@
+{
+  "document_id": "39d6b248-f975-4ba9-a359-9330cba112e0",
+  "filename": "paracetmol.jpeg",
+  "total_pages": 1,
+  "total_chunks": 1,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "extraction_method": "OCR",
+      "text": "HIpca Tmolmar Libonto dumtda NoT-139 Iatapur Unroat icut Pulanan 40 Fod Oil: Fumbal Paracstamol {abiets soorG Pacicole 500 \"rinhc-50re Eacn Vnco cenlalnt cfreac Dacelmo Xmg Todc\n8\n8& 8 8 3 3\n55 862\nHpca LJborato Ns TJe Toraput JJchar 40t qd 0il : 48, Ka Yumb n\nTNon\n8 0\nDar RetoU teac\nDom oi mm 0nFnaO\nfne ea UScnino\ndflicut\nParacefamol"
+    }
+  ]
+}

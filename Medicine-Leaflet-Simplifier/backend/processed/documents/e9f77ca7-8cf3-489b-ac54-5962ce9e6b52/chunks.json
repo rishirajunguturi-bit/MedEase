@@ -1,0 +1,30 @@
+[
+  {
+    "chunk_id": "chunk_001",
+    "document_id": "e9f77ca7-8cf3-489b-ac54-5962ce9e6b52",
+    "page_number": 1,
+    "extraction_method": "PDF_TEXT",
+    "text": "MEDEASE TEST TABLETS 500mg (Fictional Testing Medicine)\n1. What MedEase Test Tablets are used for\nMedEase Test Tablets are used for the temporary relief of mild to moderate pain (such as\nheadache, toothache, and muscle pain) and to reduce fever.\n2. Dosage instructions\nAdults and children aged 12 years and over: Take 1 tablet every 6 hours as needed. Do not\ntake more than 4 tablets (2000mg) in 24 hours."
+  },
+  {
+    "chunk_id": "chunk_002",
+    "document_id": "e9f77ca7-8cf3-489b-ac54-5962ce9e6b52",
+    "page_number": 2,
+    "extraction_method": "PDF_TEXT",
+    "text": "3. Warnings and precautions\nDo not take this medicine if you have severe liver disease or are allergic to any ingredient in\nthis tablet. Precaution: Avoid drinking alcohol while taking this medicine and do not combine\nwith other fever reducers.\n4. Drug interactions\nTell your doctor or pharmacist if you take blood thinners such as warfarin or seizure\nmedications, as interactions may occur.\n5. Pregnancy and breastfeeding"
+  },
+  {
+    "chunk_id": "chunk_003",
+    "document_id": "e9f77ca7-8cf3-489b-ac54-5962ce9e6b52",
+    "page_number": 2,
+    "extraction_method": "PDF_TEXT",
+    "text": "medications, as interactions may occur.\n5. Pregnancy and breastfeeding\nIf you are pregnant or breastfeeding, consult your doctor before taking this medicine."
+  },
+  {
+    "chunk_id": "chunk_004",
+    "document_id": "e9f77ca7-8cf3-489b-ac54-5962ce9e6b52",
+    "page_number": 3,
+    "extraction_method": "PDF_TEXT",
+    "text": "6. Possible side effects\nPossible side effects include nausea, mild stomach upset, dizziness, or skin rash. Seek\nurgent medical care if you experience swelling of the face or difficulty breathing.\n7. How to store this medicine\nStore below 25 degrees Celsius in a dry place away from direct sunlight and out of reach of\nchildren.\n8. Manufacturer\nManufactured by MedEase Fictional Pharma Labs Ltd., Hyderabad."
+  }
+]

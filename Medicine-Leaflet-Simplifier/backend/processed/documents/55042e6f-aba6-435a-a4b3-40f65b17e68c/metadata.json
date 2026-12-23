@@ -1,0 +1,16 @@
+{
+  "document_id": "55042e6f-aba6-435a-a4b3-40f65b17e68c",
+  "filename": "aspirin.pdf",
+  "total_pages": 1,
+  "total_chunks": 1,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "extraction_method": "PDF_TEXT",
+      "text": "ASPIRIN 100MG TABLETS\nUses: Pain relief."
+    }
+  ]
+}

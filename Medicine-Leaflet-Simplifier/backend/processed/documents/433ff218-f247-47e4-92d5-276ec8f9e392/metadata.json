@@ -1,0 +1,16 @@
+{
+  "document_id": "433ff218-f247-47e4-92d5-276ec8f9e392",
+  "filename": "metformin_leaflet.pdf",
+  "total_pages": 1,
+  "total_chunks": 1,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "extraction_method": "PDF_TEXT",
+      "text": "METFORMIN HYDROCHLORIDE 500mg\nUses: Used to lower blood glucose levels in adults with type 2 diabetes mellitus."
+    }
+  ]
+}

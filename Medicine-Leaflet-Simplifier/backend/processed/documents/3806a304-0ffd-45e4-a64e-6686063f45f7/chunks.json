@@ -1,0 +1,23 @@
+[
+  {
+    "chunk_id": "chunk_001",
+    "document_id": "3806a304-0ffd-45e4-a64e-6686063f45f7",
+    "page_number": 1,
+    "extraction_method": "PDF_TEXT",
+    "text": "MEDEASE SAMPLE TABLETS 500mg (Paracetamol)\n1. What MedEase Sample Tablets are used for\nThis medicine is used to relieve mild to moderate pain such as headache, toothache, muscle aches, and to r"
+  },
+  {
+    "chunk_id": "chunk_002",
+    "document_id": "3806a304-0ffd-45e4-a64e-6686063f45f7",
+    "page_number": 2,
+    "extraction_method": "PDF_TEXT",
+    "text": "2. Warnings and precautions\nDo not take this medicine if you have severe liver disease or are allergic to paracetamol. Do not take with an"
+  },
+  {
+    "chunk_id": "chunk_003",
+    "document_id": "3806a304-0ffd-45e4-a64e-6686063f45f7",
+    "page_number": 3,
+    "extraction_method": "PDF_TEXT",
+    "text": "3. Possible side effects\nLike all medicines, this medicine can cause side effects, although not everybody gets them.\nPossible side effects include nausea, mild skin rash, or rare allergic reactions."
+  }
+]
