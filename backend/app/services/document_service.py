@@ -6,6 +6,7 @@ from fastapi import HTTPException, status
 
 from app.services.chunking_service import chunking_service
 from app.services.embedding_service import embedding_service
+from app.services.medicine_identification_service import medicine_identification_service
 from app.services.ocr_service import ocr_service
 from app.services.pdf_extractor import pdf_extractor
 from app.services.text_processor import text_processor
@@ -17,9 +18,7 @@ logger = logging.getLogger(__name__)
 
 class DocumentService:
     """
-    Coordinates Phase 2 text extraction, Phase 3.1 chunking + embedding generation,
-    and Phase 3.2 FAISS vector indexing:
-    EXTRACTION -> CHUNKING -> EMBEDDINGS -> SAVE PROCESSED -> BUILD FAISS INDEX
+    Coordinates extraction, chunking, embeddings, medicine identification, and FAISS indexing.
     """
 
     def process_document(
@@ -29,10 +28,6 @@ class DocumentService:
         document_id: str,
         original_filename: str,
     ) -> Dict:
-        """
-        Process an uploaded PDF or image leaflet, chunk text, generate embeddings,
-        and build a document-specific FAISS IndexFlatIP index.
-        """
         ext = file_ext.lower().lstrip(".")
         extracted_pages: List[Dict] = []
 
@@ -98,7 +93,11 @@ class DocumentService:
             int(embeddings.shape[1]) if embeddings.ndim == 2 and len(embeddings) > 0 else 384
         )
 
-        # Phase 3.1: Save chunks.json, embeddings.npy, metadata.json
+        # Phase 4.1: Medicine Identification
+        combined_preview = "\n\n".join(p["text"] for p in extracted_pages[:2])
+        medicine_identification = medicine_identification_service.identify_from_text(combined_preview)
+
+        # Phase 3.1 + 4.1: Save chunks.json, embeddings.npy, metadata.json
         metadata_manager.save_processed_document(
             document_id=document_id,
             filename=original_filename,
@@ -107,6 +106,7 @@ class DocumentService:
             embeddings=embeddings,
             embedding_model=embedding_service.model_name,
             embedding_dimension=embedding_dim,
+            medicine_identification=medicine_identification,
         )
 
         # Phase 3.2: Build and persist document-specific FAISS index
@@ -130,6 +130,7 @@ class DocumentService:
             "total_indexed_chunks": index_meta["total_indexed_chunks"],
             "embedding_dimension": embedding_dim,
             "vector_dimension": index_meta["embedding_dimension"],
+            "medicine_identification": medicine_identification,
             "extracted_text": extracted_pages,
             "message": "Medicine leaflet extracted, chunked, embedded, and indexed in FAISS successfully.",
         }

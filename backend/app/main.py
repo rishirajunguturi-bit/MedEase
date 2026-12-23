@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database.mongodb import db_manager
-from app.routes import ask, health, search, upload
+from app.routes import ask, health, identify, search, upload
 
 logging.basicConfig(
     level=logging.INFO,
@@ -50,6 +50,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 app.include_router(health.router)
 app.include_router(upload.router)
 app.include_router(search.router)
+app.include_router(identify.router)
 app.include_router(ask.router)
 
 

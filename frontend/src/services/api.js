@@ -1,9 +1,25 @@
 import axios from 'axios';
 
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000';
+
 const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
+  baseURL: BASE_URL,
   timeout: 120000,
 });
+
+function extractApiError(error, fallbackMessage) {
+  if (error.code === 'ECONNABORTED') {
+    return 'Request timed out while waiting for the server. Please try again.';
+  }
+  if (!error.response) {
+    return `Cannot connect to the FastAPI backend at ${BASE_URL}. Please ensure the backend server is running.`;
+  }
+  const detail = error.response?.data?.detail;
+  if (typeof detail === 'string' && detail.trim()) {
+    return detail;
+  }
+  return error.message || fallbackMessage;
+}
 
 /**
  * Check FastAPI backend health (GET /api/health).
@@ -13,15 +29,12 @@ export async function getBackendHealth() {
     const { data } = await apiClient.get('/api/health');
     return data;
   } catch (error) {
-    const message =
-      error.response?.data?.detail || error.message || 'Backend health check failed.';
-    throw new Error(message);
+    throw new Error(extractApiError(error, 'Backend health check failed.'));
   }
 }
 
 /**
- * Upload a medicine leaflet (PDF, JPG, JPEG, PNG) to POST /api/upload.
- * Extracts text, chunks, generates embeddings, builds a FAISS index, and saves to MongoDB.
+ * Upload a medicine leaflet or packaging image to POST /api/upload.
  */
 export async function uploadLeaflet(file, onUploadProgress) {
   const formData = new FormData();
@@ -36,11 +49,35 @@ export async function uploadLeaflet(file, onUploadProgress) {
     });
     return data;
   } catch (error) {
-    const message =
-      error.response?.data?.detail ||
-      error.message ||
-      'Failed to upload and process medicine leaflet.';
-    throw new Error(message);
+    throw new Error(
+      extractApiError(error, 'Failed to upload and process medicine leaflet.')
+    );
+  }
+}
+
+/**
+ * Identify or confirm medicine details via POST /api/identify-medicine.
+ */
+export async function identifyMedicine({
+  documentId = null,
+  text = null,
+  confirmedMedicineName = null,
+  confirmedActiveIngredient = null,
+  confirmedStrength = null,
+  confirmedManufacturer = null,
+}) {
+  try {
+    const { data } = await apiClient.post('/api/identify-medicine', {
+      document_id: documentId,
+      text,
+      confirmed_medicine_name: confirmedMedicineName,
+      confirmed_active_ingredient: confirmedActiveIngredient,
+      confirmed_strength: confirmedStrength,
+      confirmed_manufacturer: confirmedManufacturer,
+    });
+    return data;
+  } catch (error) {
+    throw new Error(extractApiError(error, 'Could not identify medicine details.'));
   }
 }
 
@@ -56,16 +93,14 @@ export async function searchLeaflet({ documentId, question, topK = 5 }) {
     });
     return data;
   } catch (error) {
-    const message =
-      error.response?.data?.detail ||
-      error.message ||
-      'Failed to search the uploaded medicine leaflet.';
-    throw new Error(message);
+    throw new Error(
+      extractApiError(error, 'Failed to search the uploaded medicine leaflet.')
+    );
   }
 }
 
 /**
- * Phase 4: Ask a natural-language question via POST /api/ask (FAISS + Gemini RAG).
+ * Phase 4.1 Hybrid RAG endpoint: POST /api/ask.
  */
 export async function askLeaflet({ documentId, question, topK = 5 }) {
   try {
@@ -76,17 +111,12 @@ export async function askLeaflet({ documentId, question, topK = 5 }) {
     });
     return data;
   } catch (error) {
-    const message =
-      error.response?.data?.detail ||
-      error.message ||
-      'Could not generate an explanation from the medicine leaflet.';
-    throw new Error(message);
+    throw new Error(
+      extractApiError(error, 'Could not generate an explanation from the medicine leaflet.')
+    );
   }
 }
 
-/**
- * Placeholder for Phase 5: Translate an AI explanation via POST /api/translate.
- */
 export async function translateResponse({ text, targetLanguage }) {
   return {
     translatedText: text,
@@ -95,9 +125,6 @@ export async function translateResponse({ text, targetLanguage }) {
   };
 }
 
-/**
- * Placeholder for Phase 5: Fetch persisted conversation history via GET /api/history.
- */
 export async function getChatHistory(documentId) {
   return {
     documentId,

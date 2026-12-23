@@ -1,4 +1,4 @@
-import { Bot, Sparkles, User } from 'lucide-react';
+import { Bot, Globe, Sparkles, User } from 'lucide-react';
 import SourceCitation from './SourceCitation';
 import WarningCard from './WarningCard';
 
@@ -20,7 +20,11 @@ export default function ChatMessage({ message }) {
     );
   }
 
-  const hasSources = Array.isArray(message.sources) && message.sources.length > 0;
+  const infoSources = Array.isArray(message.informationSources)
+    ? message.informationSources
+    : [];
+  const legacySources = Array.isArray(message.sources) ? message.sources : [];
+  const isExternal = message.sourceOrigin === 'external_medical_info';
 
   return (
     <div className="flex justify-start">
@@ -31,12 +35,24 @@ export default function ChatMessage({ message }) {
 
         <div className="flex-1 rounded-2xl rounded-tl-sm border border-slate-200 bg-white p-4 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700">
-              {!message.isSample && <Sparkles className="h-3.5 w-3.5" />}
+            <span
+              className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+                isExternal ? 'text-blue-700' : 'text-teal-700'
+              }`}
+            >
+              {isExternal ? (
+                <Globe className="h-3.5 w-3.5" />
+              ) : (
+                !message.isSample && <Sparkles className="h-3.5 w-3.5" />
+              )}
               {message.isSample
                 ? 'Sample Demonstration Response'
+                : isExternal
+                ? 'External Medical Information (Not from Uploaded File)'
+                : message.answerStatus === 'needs_confirmation'
+                ? 'Medicine Confirmation Required'
                 : message.answerStatus === 'insufficient_context'
-                ? 'Insufficient Leaflet Information'
+                ? 'Insufficient Information'
                 : 'Simplified Leaflet Explanation'}
             </span>
             {message.language && (
@@ -60,15 +76,38 @@ export default function ChatMessage({ message }) {
             />
           )}
 
-          {/* Phase 4: Clickable Source Citations */}
-          {hasSources && (
+          {/* Phase 4.1: Hybrid Sources (Uploaded Leaflet vs External Medical Info) */}
+          {infoSources.length > 0 && (
+            <div className="space-y-2 pt-1">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Supporting References
+              </p>
+              {infoSources.map((src, idx) => (
+                <SourceCitation
+                  key={`${src.source_type}-${idx}`}
+                  sourceType={src.source_type}
+                  source={src.source_title}
+                  page={src.page_number}
+                  extractionMethod={src.extraction_method}
+                  excerpt={src.text}
+                  organization={src.organization}
+                  url={src.url}
+                  retrievalDate={src.retrieval_date}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* Fallback for legacy leaflet-only sources array */}
+          {infoSources.length === 0 && legacySources.length > 0 && (
             <div className="space-y-2 pt-1">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                 Supporting References (click to view original passage)
               </p>
-              {message.sources.map((src) => (
+              {legacySources.map((src) => (
                 <SourceCitation
                   key={src.chunk_id}
+                  sourceType="leaflet"
                   source="Uploaded Medicine Leaflet"
                   page={src.page_number}
                   extractionMethod={src.extraction_method}
@@ -80,6 +119,7 @@ export default function ChatMessage({ message }) {
 
           {message.citation && (
             <SourceCitation
+              sourceType="leaflet"
               source={message.citation.source}
               section={message.citation.section}
               page={message.citation.page}

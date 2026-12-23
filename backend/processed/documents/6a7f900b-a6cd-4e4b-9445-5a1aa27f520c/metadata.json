@@ -1,0 +1,26 @@
+{
+  "document_id": "6a7f900b-a6cd-4e4b-9445-5a1aa27f520c",
+  "filename": "strip2.pdf",
+  "total_pages": 1,
+  "total_chunks": 1,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "medicine_name": "Pacimol-500",
+    "active_ingredient": "Paracetamol",
+    "strength": "500 mg",
+    "manufacturer": null,
+    "packaging_details": null,
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "extraction_method": "PDF_TEXT",
+      "text": "Pacimol-500\nEach uncoated tablet contains: Paracetamol IP 500 mg\nManufactured by: Ipca Laboratories Ltd."
+    }
+  ]
+}

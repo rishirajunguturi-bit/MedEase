@@ -21,7 +21,7 @@ export default function ChatWindow({
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isSending]);
 
-  const submitMessage = () => {
+  const submitMessage = async () => {
     const trimmed = inputValue.trim();
     if (!trimmed) {
       setValidationError('Please enter a question before sending.');
@@ -29,7 +29,12 @@ export default function ChatWindow({
     }
     setValidationError('');
     setInputValue('');
-    onSendMessage(trimmed);
+
+    const succeeded = await onSendMessage(trimmed);
+    // Preserve the user's question in the input box if the backend request failed
+    if (succeeded === false) {
+      setInputValue(trimmed);
+    }
   };
 
   const handleFormSubmit = (e) => {
@@ -61,7 +66,7 @@ export default function ChatWindow({
               {documentName}
             </h2>
             <p className="text-xs text-slate-500">
-              Gemini-Powered Leaflet Explanation • Grounded in Your Uploaded Document
+              Hybrid RAG • Uploaded Leaflet + Verified External Medical Sources
             </p>
           </div>
         </div>
@@ -89,7 +94,7 @@ export default function ChatWindow({
           <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm w-fit">
             <LoadingSpinner
               size="sm"
-              label="Retrieving leaflet passages & generating simplified explanation..."
+              label="Searching uploaded leaflet & verified medical sources..."
             />
           </div>
         )}
@@ -120,7 +125,7 @@ export default function ChatWindow({
               if (validationError) setValidationError('');
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Ask a question about this medicine leaflet..."
+            placeholder="Ask a question about this medicine..."
             disabled={isSending}
             className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20"
           />

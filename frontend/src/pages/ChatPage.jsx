@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, FileText, ListChecks, PlusCircle } from 'lucide-react';
+import {
+  BookOpen,
+  CheckCircle2,
+  Edit3,
+  FileText,
+  ListChecks,
+  Pill,
+  PlusCircle,
+} from 'lucide-react';
 import ChatWindow from '../components/ChatWindow';
-import WarningCard from '../components/WarningCard';
-import { askLeaflet } from '../services/api';
+import { askLeaflet, identifyMedicine } from '../services/api';
 
 const STORAGE_KEY = 'medicine_simplifier_recent_docs';
 
 const AVAILABLE_SECTIONS = [
-  'Uses',
-  'Dosage Instructions',
-  'Possible Side Effects',
-  'Warnings & Precautions',
-  'Storage Information',
+  { label: 'Uses', question: 'What is this medicine used for?' },
+  { label: 'Dosage Instructions', question: 'What are the dosage instructions?' },
+  { label: 'Possible Side Effects', question: 'What are the possible side effects?' },
+  { label: 'Warnings & Precautions', question: 'What warnings and precautions should I follow?' },
+  { label: 'Storage Information', question: 'How should this medicine be stored?' },
 ];
 
 const SAMPLE_MESSAGES = [
@@ -34,24 +41,6 @@ const SAMPLE_MESSAGES = [
       page: 2,
     },
   },
-  {
-    id: 'sample-2-user',
-    role: 'user',
-    content: 'What are the possible side effects?',
-  },
-  {
-    id: 'sample-2-ai',
-    role: 'assistant',
-    isSample: true,
-    language: 'English',
-    content:
-      'Some possible side effects are mentioned in the leaflet. These may include nausea, skin reactions or allergic reactions. Please refer to the original leaflet for the complete list.',
-    citation: {
-      source: 'Original Medicine Leaflet',
-      section: 'Possible Side Effects',
-      page: 4,
-    },
-  },
 ];
 
 export default function ChatPage() {
@@ -61,6 +50,16 @@ export default function ChatPage() {
   const [activeDocId, setActiveDocId] = useState(null);
   const [documentName, setDocumentName] = useState('Sample Medicine Leaflet.pdf');
   const [extractedPages, setExtractedPages] = useState([]);
+  const [medInfo, setMedInfo] = useState(null);
+  const [isEditingMed, setIsEditingMed] = useState(false);
+  const [confirmForm, setConfirmForm] = useState({
+    medicine_name: '',
+    active_ingredient: '',
+    strength: '',
+    manufacturer: '',
+  });
+  const [savingConfirm, setSavingConfirm] = useState(false);
+
   const [messages, setMessages] = useState(SAMPLE_MESSAGES);
   const [language, setLanguage] = useState('English');
   const [isSending, setIsSending] = useState(false);
@@ -78,12 +77,61 @@ export default function ChatPage() {
           setExtractedPages(Array.isArray(match.extractedText) ? match.extractedText : []);
           setMessages([]);
           setErrorMessage('');
+
+          if (match.medicineIdentification) {
+            setMedInfo(match.medicineIdentification);
+            setConfirmForm({
+              medicine_name: match.medicineIdentification.medicine_name || '',
+              active_ingredient: match.medicineIdentification.active_ingredient || '',
+              strength: match.medicineIdentification.strength || '',
+              manufacturer: match.medicineIdentification.manufacturer || '',
+            });
+          } else {
+            identifyMedicine({ documentId: match.id })
+              .then((identified) => {
+                setMedInfo(identified);
+                setConfirmForm({
+                  medicine_name: identified.medicine_name || '',
+                  active_ingredient: identified.active_ingredient || '',
+                  strength: identified.strength || '',
+                  manufacturer: identified.manufacturer || '',
+                });
+              })
+              .catch(() => {});
+          }
         }
       }
     } catch {
       // Ignore localStorage parse errors
     }
   }, [docId]);
+
+  const handleConfirmMedicine = async (e) => {
+    e.preventDefault();
+    if (!activeDocId) return;
+    setSavingConfirm(true);
+    try {
+      const updated = await identifyMedicine({
+        documentId: activeDocId,
+        confirmedMedicineName: confirmForm.medicine_name,
+        confirmedActiveIngredient: confirmForm.active_ingredient,
+        confirmedStrength: confirmForm.strength,
+        confirmedManufacturer: confirmForm.manufacturer,
+      });
+      setMedInfo(updated);
+      setIsEditingMed(false);
+
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const next = saved.map((d) =>
+        d.id === activeDocId ? { ...d, medicineIdentification: updated } : d
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch (err) {
+      setErrorMessage(err.message);
+    } finally {
+      setSavingConfirm(false);
+    }
+  };
 
   const handleNewConversation = () => {
     setErrorMessage('');
@@ -97,11 +145,11 @@ export default function ChatPage() {
       role: 'user',
       content: questionText,
     };
-    setMessages((prev) => [...prev, userMsg]);
 
     if (!activeDocId) {
       setMessages((prev) => [
         ...prev,
+        userMsg,
         {
           id: `notice-${Date.now()}`,
           role: 'assistant',
@@ -109,9 +157,10 @@ export default function ChatPage() {
             'No uploaded medicine leaflet is selected. Please upload a PDF or image on the Dashboard first to ask questions.',
         },
       ]);
-      return;
+      return true;
     }
 
+    setMessages((prev) => [...prev, userMsg]);
     setIsSending(true);
     try {
       const response = await askLeaflet({
@@ -127,12 +176,18 @@ export default function ChatPage() {
           role: 'assistant',
           language: 'English',
           answerStatus: response.answer_status,
+          sourceOrigin: response.source_origin,
           content: response.answer,
           sources: response.sources || [],
+          informationSources: response.information_sources || [],
         },
       ]);
+      return true;
     } catch (err) {
+      // Remove the optimistic user message and preserve the question in input
+      setMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
       setErrorMessage(err.message || 'Could not generate an answer. Please try again.');
+      return false;
     } finally {
       setIsSending(false);
     }
@@ -182,38 +237,130 @@ export default function ChatPage() {
               </button>
             </div>
 
+            {/* MEDICINE IDENTIFIED Card */}
+            {medInfo && (
+              <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-800">
+                    <Pill className="h-4 w-4 text-teal-700" />
+                    MEDICINE IDENTIFIED
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => setIsEditingMed((prev) => !prev)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline"
+                  >
+                    <Edit3 className="h-3 w-3" />
+                    {isEditingMed ? 'Cancel' : 'Confirm / Edit'}
+                  </button>
+                </div>
+
+                {!isEditingMed ? (
+                  <div className="space-y-1.5 text-xs text-slate-700">
+                    <p>
+                      <span className="font-semibold">Medicine Name:</span>{' '}
+                      {medInfo.medicine_name || 'Not identified'}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Active Ingredient:</span>{' '}
+                      {medInfo.active_ingredient || 'Not identified'}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Strength:</span>{' '}
+                      {medInfo.strength || 'Not specified'}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Manufacturer:</span>{' '}
+                      {medInfo.manufacturer || 'Not specified'}
+                    </p>
+
+                    {medInfo.needs_confirmation ? (
+                      <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900 space-y-1.5">
+                        <p>{medInfo.confirmation_prompt || 'Please confirm the medicine name.'}</p>
+                        <button
+                          type="button"
+                          onClick={() => setIsEditingMed(true)}
+                          className="rounded-md bg-amber-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-800"
+                        >
+                          Confirm Medicine Details
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 pt-1">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        Confirmed
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <form onSubmit={handleConfirmMedicine} className="space-y-2 text-xs">
+                    <input
+                      type="text"
+                      placeholder="Medicine Name (e.g. Pacimol-500)"
+                      value={confirmForm.medicine_name}
+                      onChange={(e) =>
+                        setConfirmForm((p) => ({ ...p, medicine_name: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Active Ingredient (e.g. Paracetamol)"
+                      value={confirmForm.active_ingredient}
+                      onChange={(e) =>
+                        setConfirmForm((p) => ({ ...p, active_ingredient: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Strength (e.g. 500 mg)"
+                      value={confirmForm.strength}
+                      onChange={(e) =>
+                        setConfirmForm((p) => ({ ...p, strength: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Manufacturer (e.g. Ipca)"
+                      value={confirmForm.manufacturer}
+                      onChange={(e) =>
+                        setConfirmForm((p) => ({ ...p, manufacturer: e.target.value }))
+                      }
+                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingConfirm}
+                      className="w-full rounded-lg bg-teal-700 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+                    >
+                      {savingConfirm ? 'Saving...' : 'Save & Confirm'}
+                    </button>
+                  </form>
+                )}
+              </div>
+            )}
+
             {/* Available Information Sections */}
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
               <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <ListChecks className="h-4 w-4 text-teal-700" />
                 Available Information Sections
               </h3>
-              <ul className="space-y-1.5">
+              <div className="space-y-1.5">
                 {AVAILABLE_SECTIONS.map((section) => (
-                  <li
-                    key={section}
-                    className="rounded-lg bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700 border border-slate-100"
+                  <button
+                    key={section.label}
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => handleSendMessage(section.question)}
+                    className="w-full rounded-lg bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-700 border border-slate-100 transition hover:border-teal-300 hover:bg-teal-50/70 hover:text-teal-800 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {section}
-                  </li>
+                    {section.label}
+                  </button>
                 ))}
-              </ul>
-            </div>
-
-            {/* Warning Card Presentation Categories */}
-            <div className="space-y-2.5">
-              <WarningCard
-                category="Critical Warning"
-                message="Seek urgent medical attention for severe allergic reactions or breathing trouble."
-              />
-              <WarningCard
-                category="Caution"
-                message="Answers are grounded strictly in your uploaded leaflet passages."
-              />
-              <WarningCard
-                category="General Information"
-                message="Click any source citation below an answer to inspect the original leaflet text."
-              />
+              </div>
             </div>
           </aside>
 

@@ -1,7 +1,7 @@
 import json
 import shutil
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 import numpy as np
 
@@ -36,6 +36,7 @@ class MetadataManager:
         embeddings: np.ndarray,
         embedding_model: str,
         embedding_dimension: int,
+        medicine_identification: Optional[Dict] = None,
     ) -> Dict:
         """
         Save chunks.json, embeddings.npy, and metadata.json in an isolated
@@ -69,6 +70,7 @@ class MetadataManager:
             "total_chunks": len(chunks),
             "embedding_model": short_model_name,
             "embedding_dimension": embedding_dimension,
+            "medicine_identification": medicine_identification,
             "chunks": [
                 {
                     "chunk_id": c["chunk_id"],
@@ -83,6 +85,26 @@ class MetadataManager:
         with open(metadata_path, "w", encoding="utf-8") as f:
             json.dump(metadata, f, ensure_ascii=False, indent=2)
 
+        return metadata
+
+    def load_metadata(self, document_id: str) -> Optional[Dict]:
+        doc_dir = self._doc_dir(document_id)
+        meta_path = doc_dir / "metadata.json"
+        if not meta_path.exists():
+            return None
+        with open(meta_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    def update_medicine_identification(self, document_id: str, identification: Dict) -> Optional[Dict]:
+        doc_dir = self._doc_dir(document_id)
+        meta_path = doc_dir / "metadata.json"
+        if not meta_path.exists():
+            return None
+        with open(meta_path, "r", encoding="utf-8") as f:
+            metadata = json.load(f)
+        metadata["medicine_identification"] = identification
+        with open(meta_path, "w", encoding="utf-8") as f:
+            json.dump(metadata, f, ensure_ascii=False, indent=2)
         return metadata
 
 

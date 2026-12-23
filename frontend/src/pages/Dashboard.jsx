@@ -36,6 +36,7 @@ export default function Dashboard() {
       totalPages: apiResponse.total_pages,
       extractionStatus: apiResponse.extraction_status,
       extractedText: apiResponse.extracted_text || [],
+      medicineIdentification: apiResponse.medicine_identification || null,
       uploadDate: new Date().toLocaleDateString(),
     };
 
