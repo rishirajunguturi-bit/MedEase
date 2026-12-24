@@ -11,6 +11,7 @@ export default function SourceCitation({
   extractionMethod,
   organization,
   url,
+  sourceCategory,
   retrievalDate,
 }) {
   const { t } = useLanguage();
@@ -28,6 +29,11 @@ export default function SourceCitation({
             <span className="text-[11px] text-slate-500">Retrieved: {retrievalDate}</span>
           )}
         </div>
+        {sourceCategory && (
+          <p className="text-blue-800">
+            <span className="font-semibold">Category:</span> {sourceCategory}
+          </p>
+        )}
         {organization && (
           <p className="text-slate-700">
             <span className="font-semibold">Organization:</span> {organization}

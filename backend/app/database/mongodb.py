@@ -82,6 +82,19 @@ class MongoDBManager:
         docs.sort(key=lambda d: d["uploaded_at"], reverse=True)
         return [DocumentMetadata(**d) for d in docs[:limit]]
 
+    async def delete_document(self, document_id: str, user_id: Optional[str] = None) -> int:
+        query = {"document_id": document_id}
+        if user_id:
+            query["user_id"] = user_id
+        if self.connected and self.db is not None:
+            res = await self.db.documents.delete_one(query)
+            return res.deleted_count
+        existing = self._mem_documents.get(document_id)
+        if existing and (not user_id or existing.get("user_id") == user_id):
+            del self._mem_documents[document_id]
+            return 1
+        return 0
+
     async def save_chat_message(self, record: ChatMessageRecord) -> None:
         data = record.model_dump()
         if self.connected and self.db is not None:
@@ -92,12 +105,17 @@ class MongoDBManager:
     async def get_chat_history(
         self,
         document_id: Optional[str] = None,
-        user_id: str = "default_user",
+        conversation_id: Optional[str] = None,
+        user_id: Optional[str] = None,
         limit: int = 100,
     ) -> List[ChatMessageRecord]:
-        query: dict = {"user_id": user_id}
+        query: dict = {}
+        if conversation_id:
+            query["conversation_id"] = conversation_id
         if document_id:
             query["document_id"] = document_id
+        if user_id and not conversation_id:
+            query["user_id"] = user_id
 
         if self.connected and self.db is not None:
             cursor = self.db.chat_history.find(query, {"_id": 0}).sort("created_at", 1).limit(limit)
@@ -107,10 +125,40 @@ class MongoDBManager:
         items = [
             m
             for m in self._mem_messages
-            if m.get("user_id") == user_id and (not document_id or m.get("document_id") == document_id)
+            if (not conversation_id or m.get("conversation_id") == conversation_id)
+            and (not document_id or m.get("document_id") == document_id)
+            and (not user_id or conversation_id or m.get("user_id") == user_id)
         ]
         items.sort(key=lambda m: m["created_at"])
         return [ChatMessageRecord(**m) for m in items[:limit]]
+
+    async def clear_chat_history(
+        self,
+        conversation_id: Optional[str] = None,
+        document_id: Optional[str] = None,
+    ) -> int:
+        if not conversation_id and not document_id:
+            return 0
+        query: dict = {}
+        if conversation_id:
+            query["conversation_id"] = conversation_id
+        if document_id:
+            query["document_id"] = document_id
+
+        if self.connected and self.db is not None:
+            res = await self.db.chat_history.delete_many(query)
+            return int(res.deleted_count)
+
+        before = len(self._mem_messages)
+        self._mem_messages = [
+            m
+            for m in self._mem_messages
+            if not (
+                (not conversation_id or m.get("conversation_id") == conversation_id)
+                and (not document_id or m.get("document_id") == document_id)
+            )
+        ]
+        return before - len(self._mem_messages)
 
     async def set_user_language(self, user_id: str, language: str) -> None:
         payload = {

@@ -1,0 +1,21 @@
+{
+  "document_id": "505585f1-75c3-401e-8827-47fc70e2da60",
+  "warnings_status": "success",
+  "message": "Extracted 1 grounded safety highlight(s) from the uploaded document.",
+  "warnings": [
+    {
+      "warning_id": "warn_001",
+      "document_id": "505585f1-75c3-401e-8827-47fc70e2da60",
+      "chunk_id": "chunk_001",
+      "category": "Important Warning",
+      "section_name": "Warning",
+      "simplified_explanation": "Do not exceed the recommended dose of Pacimol-500 Paracetamol Tablets.",
+      "original_text": "Pacimol-500 Paracetamol Tablets IP 500 mg Ipca Laboratories. Uses: pain relief and fever. Warning: Do not",
+      "page_number": 1,
+      "extraction_method": "PDF_TEXT"
+    }
+  ],
+  "total_warnings": 1,
+  "language": "en",
+  "language_name": "English"
+}

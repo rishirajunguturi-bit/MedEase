@@ -1,7 +1,7 @@
 import json
 import logging
 import re
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 from google import genai
 from google.genai import types
@@ -14,16 +14,21 @@ IDENTIFICATION_SYSTEM_PROMPT = """You are a careful medicine packaging and leafl
 Extract ONLY the medicine details explicitly present in the provided OCR/PDF text.
 
 STRICT RULES:
-1. Do NOT assume a brand name and an active ingredient are the same unless explicitly stated.
-2. Do NOT invent or guess missing strength, composition, or manufacturer.
-3. If the text is noisy, incomplete, or ambiguous (e.g. only a partial name or unclear OCR), set "identification_status" to "ambiguous" and "needs_confirmation" to true.
-4. If no medicine can be identified at all, set "identification_status" to "unidentified" and "needs_confirmation" to true.
-5. Preserve exact numerical strengths and units (e.g. "500 mg", "500mg", "10 ml").
-6. Return ONLY valid JSON matching this schema:
+1. Distinguish clearly between Brand Name (product name, e.g. "Pacimol-500", "Glycomet-500 SR", "Cetzine 10") and Active Ingredient (generic drug, e.g. "Paracetamol", "Metformin Hydrochloride", "Cetirizine Hydrochloride").
+2. Do NOT assume a brand name and an active ingredient are the same unless explicitly stated.
+3. If multiple active ingredients are present, list all of them in "combination_ingredients".
+4. Extract "dosage_form" if present (e.g. "Tablet", "Sustained-Release Tablet", "Capsule", "Syrup", "Suspension", "Gel", "Injection").
+5. Do NOT invent or guess missing strength, composition, dosage form, or manufacturer.
+6. If the text is noisy, incomplete, or ambiguous, set "identification_status" to "ambiguous" and "needs_confirmation" to true.
+7. If no medicine can be identified at all, set "identification_status" to "unidentified" and "needs_confirmation" to true.
+8. Preserve exact numerical strengths and units (e.g. "500 mg", "500mg", "10 ml").
+9. Return ONLY valid JSON matching this schema:
 {
-  "medicine_name": string or null,
+  "brand_name": string or null,
   "active_ingredient": string or null,
+  "combination_ingredients": [string],
   "strength": string or null,
+  "dosage_form": string or null,
   "manufacturer": string or null,
   "packaging_details": string or null,
   "identification_status": "identified" | "ambiguous" | "unidentified",
@@ -33,7 +38,7 @@ STRICT RULES:
 
 
 class MedicineIdentificationService:
-    """Identifies medicine name, active ingredient, strength, and manufacturer from extracted text."""
+    """Identifies structured medicine identity fields from extracted OCR/PDF text."""
 
     def __init__(self):
         self._client: genai.Client | None = None
@@ -49,28 +54,63 @@ class MedicineIdentificationService:
         return self._client
 
     @staticmethod
-    def _fallback_regex_identify(text: str) -> Dict:
+    def _compute_missing_fields(
+        brand_name: Optional[str],
+        active_ingredient: Optional[str],
+        strength: Optional[str],
+        dosage_form: Optional[str],
+        manufacturer: Optional[str],
+    ) -> List[str]:
+        missing: List[str] = []
+        if not brand_name:
+            missing.append("brand_name")
+        if not active_ingredient:
+            missing.append("active_ingredient")
+        if not strength:
+            missing.append("strength")
+        if not dosage_form:
+            missing.append("dosage_form")
+        if not manufacturer:
+            missing.append("manufacturer")
+        return missing
+
+    @classmethod
+    def _fallback_regex_identify(cls, text: str) -> Dict:
         """Lightweight fallback when Gemini is unavailable or fails."""
         strength_match = re.search(r"\b(\d+(?:\.\d+)?\s*(?:mg|mcg|g|ml|%))\b", text, re.IGNORECASE)
         strength = strength_match.group(1) if strength_match else None
 
-        known_ing = re.search(
-            r"\b(paracetamol|acetaminophen|ibuprofen|amoxicillin|metformin|aspirin|cetirizine|azithromycin|pantoprazole)\b",
+        form_match = re.search(
+            r"\b(sustained[- ]release\s+tablets?|tablets?|capsules?|syrup|suspension|injection|cream|gel|drops)\b",
             text,
             re.IGNORECASE,
         )
-        active_ingredient = known_ing.group(1).title() if known_ing else None
+        dosage_form = form_match.group(1).title() if form_match else None
+
+        known_ing = re.findall(
+            r"\b(paracetamol|acetaminophen|ibuprofen|amoxicillin|metformin(?:\s+hydrochloride)?|aspirin|cetirizine(?:\s+hydrochloride)?|azithromycin|pantoprazole)\b",
+            text,
+            re.IGNORECASE,
+        )
+        unique_ings = list(dict.fromkeys(i.title() for i in known_ing))
+        active_ingredient = unique_ings[0] if unique_ings else None
 
         status = "ambiguous" if (active_ingredient or strength) else "unidentified"
+        missing = cls._compute_missing_fields(None, active_ingredient, strength, dosage_form, None)
+
         return {
+            "brand_name": None,
             "medicine_name": None,
             "active_ingredient": active_ingredient,
+            "combination_ingredients": unique_ings,
             "strength": strength,
+            "dosage_form": dosage_form,
             "manufacturer": None,
             "packaging_details": None,
+            "missing_fields": missing,
             "identification_status": status,
             "needs_confirmation": True,
-            "confirmation_prompt": "Please confirm the exact medicine name and strength from your packaging.",
+            "confirmation_prompt": "Please confirm the exact brand name, active ingredient, and strength from your packaging.",
         }
 
     def identify_from_text(self, extracted_text: str) -> Dict:
@@ -78,11 +118,15 @@ class MedicineIdentificationService:
         cleaned = (extracted_text or "").strip()
         if not cleaned:
             return {
+                "brand_name": None,
                 "medicine_name": None,
                 "active_ingredient": None,
+                "combination_ingredients": [],
                 "strength": None,
+                "dosage_form": None,
                 "manufacturer": None,
                 "packaging_details": None,
+                "missing_fields": ["brand_name", "active_ingredient", "strength", "dosage_form", "manufacturer"],
                 "identification_status": "unidentified",
                 "needs_confirmation": True,
                 "confirmation_prompt": "No readable text was found. Please enter or confirm the medicine name.",
@@ -94,7 +138,7 @@ class MedicineIdentificationService:
 
         prompt = (
             "Analyze the following medicine leaflet or packaging OCR text and extract the "
-            "medicine identification fields:\n\n"
+            "structured medicine identification fields:\n\n"
             f"{cleaned[:3500]}"
         )
         try:
@@ -113,34 +157,48 @@ class MedicineIdentificationService:
                 raw = fence.group(1)
             parsed = json.loads(raw)
 
-            med_name = parsed.get("medicine_name") or None
+            brand_name = parsed.get("brand_name") or parsed.get("medicine_name") or None
             ingredient = parsed.get("active_ingredient") or None
+            combo = [str(c).strip() for c in (parsed.get("combination_ingredients") or []) if str(c).strip()]
+            if not combo and ingredient:
+                combo = [ingredient]
             strength = parsed.get("strength") or None
+            dosage_form = parsed.get("dosage_form") or None
             manufacturer = parsed.get("manufacturer") or None
             packaging = parsed.get("packaging_details") or None
+
             status = parsed.get("identification_status", "ambiguous")
             if status not in ("identified", "ambiguous", "unidentified"):
                 status = "ambiguous"
 
-            # Never treat an incomplete/ambiguous name as fully identified without confirmation
+            missing = self._compute_missing_fields(
+                brand_name, ingredient, strength, dosage_form, manufacturer
+            )
+
             needs_conf = bool(parsed.get("needs_confirmation", False))
-            if not med_name and not ingredient:
+            if not brand_name and not ingredient:
                 status = "unidentified"
                 needs_conf = True
-            elif status == "ambiguous":
+            elif not ingredient or not strength or status == "ambiguous":
                 needs_conf = True
+                if status == "identified" and not ingredient:
+                    status = "ambiguous"
 
             return {
-                "medicine_name": med_name,
+                "brand_name": brand_name,
+                "medicine_name": brand_name,
                 "active_ingredient": ingredient,
+                "combination_ingredients": combo,
                 "strength": strength,
+                "dosage_form": dosage_form,
                 "manufacturer": manufacturer,
                 "packaging_details": packaging,
+                "missing_fields": missing,
                 "identification_status": status,
                 "needs_confirmation": needs_conf,
                 "confirmation_prompt": parsed.get("confirmation_prompt")
                 or (
-                    "Medicine details may be incomplete or ambiguous. Please confirm the medicine name."
+                    "Medicine details may be incomplete or ambiguous. Please confirm the medicine name and strength."
                     if needs_conf
                     else None
                 ),

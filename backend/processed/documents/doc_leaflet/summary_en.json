@@ -1,0 +1,37 @@
+{
+  "document_id": "doc_leaflet",
+  "summary_status": "success",
+  "medicine_name": "Pacimol-500",
+  "summary": "Pacimol-500 contains paracetamol, used for pain relief and fever reduction.",
+  "detailed_information": "- Used for mild to moderate pain and fever.",
+  "quick_info": {
+    "brand_name": "Pacimol-500",
+    "active_ingredient": "Paracetamol",
+    "strength": "500 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "Ipca Laboratories",
+    "medicine_category": "Analgesic and Antipyretic"
+  },
+  "medicine_identification": {
+    "brand_name": "Pacimol-500",
+    "active_ingredient": "Paracetamol",
+    "strength": "500 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "Ipca Laboratories",
+    "identification_status": "identified",
+    "needs_confirmation": false
+  },
+  "source_origin": "uploaded_leaflet",
+  "sources": [
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "Uses",
+      "extraction_method": "PDF_TEXT",
+      "text": "Pacimol-500 contains Paracetamol 500 mg used for pain relief and fever reduction."
+    }
+  ],
+  "language": "en",
+  "language_name": "English"
+}

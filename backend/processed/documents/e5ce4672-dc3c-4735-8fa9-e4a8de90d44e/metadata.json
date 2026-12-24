@@ -1,0 +1,34 @@
+{
+  "document_id": "e5ce4672-dc3c-4735-8fa9-e4a8de90d44e",
+  "filename": "e2e_pacimol.pdf",
+  "total_pages": 1,
+  "total_chunks": 1,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "brand_name": "Pacimol-500",
+    "medicine_name": "Pacimol-500",
+    "active_ingredient": "Paracetamol",
+    "combination_ingredients": [
+      "Paracetamol"
+    ],
+    "strength": "500 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "Ipca Laboratories",
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "section_name": "General Information",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "Pacimol-500 Paracetamol Tablets IP 500 mg. Manufactured by Ipca Laboratories. Uses: Relief of mild to mo",
+      "text": "Pacimol-500 Paracetamol Tablets IP 500 mg. Manufactured by Ipca Laboratories. Uses: Relief of mild to mo"
+    }
+  ]
+}

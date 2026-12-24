@@ -1,0 +1,60 @@
+{
+  "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+  "summary_status": "success",
+  "medicine_name": "AMOXIPEN 500",
+  "summary": "Amoxipen 500 contains the active ingredient amoxicillin in a 500 mg capsule dosage form, manufactured by Cipla Ltd. It is a Schedule H1 prescription drug that must be used as directed by a physician and sold only on the prescription of a registered medical practitioner.",
+  "detailed_information": "- Medicine Name: Amoxipen 500\n- Active Ingredient / Composition: Amoxicillin Trihydrate IP equivalent to Amoxicillin 500 mg\n- Manufacturer: Cipla Ltd.\n- Prescription Status: Schedule H1 Prescription Drug, to be sold by retail only on the prescription of a Registered Medical Practitioner\n- Storage Instructions: Store below 25°C, protected from moisture and kept out of reach of children",
+  "quick_info": {
+    "brand_name": "AMOXIPEN 500",
+    "active_ingredient": "Amoxicillin",
+    "strength": "500 mg",
+    "dosage_form": "Capsule",
+    "manufacturer": "Cipla Ltd.",
+    "medicine_category": "Not available in the provided information"
+  },
+  "medicine_identification": {
+    "brand_name": "AMOXIPEN 500",
+    "medicine_name": "AMOXIPEN 500",
+    "active_ingredient": "Amoxicillin",
+    "combination_ingredients": [
+      "Amoxicillin Trihydrate IP"
+    ],
+    "strength": "500 mg",
+    "dosage_form": "Capsule",
+    "manufacturer": "Cipla Ltd.",
+    "packaging_details": null,
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "source_origin": "uploaded_leaflet",
+  "sources": [
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "Manufacturer: M/502/2018",
+      "extraction_method": "OCR",
+      "text": "Manufacturer: M/502/2018\nCipla Ltd:\n1\nSchedule H1 Prescription Drug\nVerna Industrial Estate,\nWarning\nGoa; India\nAmoxicillin Capsules IP 500 mg\n9\n0\nG@"
+    },
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "Manufacturer: M/502/2018",
+      "extraction_method": "OCR",
+      "text": "Manufacturer: M/502/2018\nCipla Ltd:\n1\nSchedule H1 Prescription Drug\nVerna Industrial Estate,\nWarning\nGoa, India\nAmnvicillin Cansules IP 500ma"
+    },
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "Dosage",
+      "extraction_method": "OCR",
+      "text": "Dosage:\nAs directed by the Physician:\nAmoxicillin Trihydrate IP\n324\nequivalent to Amoxicillin\n500 mg\nStore below 258C,\nprotected from moisture.\nWARNING: To be sold by retail on\nKeep out of reach of children:\nthe prescription of a Registered\nMedical Practitioner only:"
+    }
+  ],
+  "language": "en",
+  "language_name": "English"
+}

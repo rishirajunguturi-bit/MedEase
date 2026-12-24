@@ -1,0 +1,35 @@
+{
+  "document_id": "505585f1-75c3-401e-8827-47fc70e2da60",
+  "filename": "pacimol_test.pdf",
+  "total_pages": 1,
+  "total_chunks": 1,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "brand_name": "Pacimol-500",
+    "medicine_name": "Pacimol-500",
+    "active_ingredient": "Paracetamol",
+    "combination_ingredients": [
+      "Paracetamol"
+    ],
+    "strength": "500 mg",
+    "dosage_form": "Tablets",
+    "manufacturer": "Ipca Laboratories",
+    "packaging_details": null,
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "section_name": "General Information",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "Pacimol-500 Paracetamol Tablets IP 500 mg Ipca Laboratories. Uses: pain relief and fever. Warning: Do not",
+      "text": "Pacimol-500 Paracetamol Tablets IP 500 mg Ipca Laboratories. Uses: pain relief and fever. Warning: Do not"
+    }
+  ]
+}

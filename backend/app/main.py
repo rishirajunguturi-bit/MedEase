@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
 import logging
+import threading
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -7,7 +8,9 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database.mongodb import db_manager
-from app.routes import ask, health, identify, search, translate, upload
+from app.routes import ask, compare, health, history, identify, medicine, search, symptoms, translate, upload
+from app.services.embedding_service import embedding_service
+from app.services.ocr_service import ocr_service
 
 logging.basicConfig(
     level=logging.INFO,
@@ -15,9 +18,18 @@ logging.basicConfig(
 )
 
 
+def _warmup_models() -> None:
+    try:
+        embedding_service.warmup()
+        ocr_service.warmup()
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Model warmup skipped: %s", exc)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await db_manager.connect()
+    threading.Thread(target=_warmup_models, daemon=True).start()
     yield
     await db_manager.disconnect()
 
@@ -53,6 +65,10 @@ app.include_router(search.router)
 app.include_router(identify.router)
 app.include_router(ask.router)
 app.include_router(translate.router)
+app.include_router(history.router)
+app.include_router(compare.router)
+app.include_router(medicine.router)
+app.include_router(symptoms.router)
 
 
 @app.get("/", tags=["Root"])

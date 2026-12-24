@@ -1,0 +1,107 @@
+{
+  "document_id": "fe25dd7a-4a00-448c-a7ab-ea973e649fa0",
+  "filename": "ibugesic.jpeg",
+  "total_pages": 1,
+  "total_chunks": 9,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "brand_name": "IBUGESICC",
+    "medicine_name": "IBUGESICC",
+    "active_ingredient": "Ibuprofen",
+    "combination_ingredients": [
+      "Ibuprofen"
+    ],
+    "strength": "400 mg",
+    "dosage_form": "Film-coated tablet",
+    "manufacturer": "CIPLA LIMITED",
+    "packaging_details": null,
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "section_name": "Dosage",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "Dosage:\nEach film-coated tablet contains:\nAs directed by the Physician\nIbuprofen IP\n400\nmg\nStore below 30*C,\nColour: Sunset Yellow FCF\nprotected from light and\nmoisture.",
+      "text": "Dosage:\nEach film-coated tablet contains:\nAs directed by the Physician\nIbuprofen IP\n400\nmg\nStore below 30*C,\nColour: Sunset Yellow FCF\nprotected from light and\nmoisture."
+    },
+    {
+      "chunk_id": "chunk_002",
+      "page_number": 1,
+      "section_name": "SCHEDULE H PRESCRIPTION",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "SCHEDULE H PRESCRIPTION\n8",
+      "text": "SCHEDULE H PRESCRIPTION\n8"
+    },
+    {
+      "chunk_id": "chunk_003",
+      "page_number": 1,
+      "section_name": "DRUG",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "DRUG\nKeep out of reach of\nCAUTION: Not to be sold\nby retail without the prescription of a\nchildren:\nRegistered Medical Practitioner:\nCipla\n1\nMaade in India by:\nE\nWARNING: Ibuprofen may cause",
+      "text": "DRUG\nKeep out of reach of\nCAUTION: Not to be sold\nby retail without the prescription of a\nchildren:\nRegistered Medical Practitioner:\nCipla\n1\nMaade in India by:\nE\nWARNING: Ibuprofen may cause"
+    },
+    {
+      "chunk_id": "chunk_004",
+      "page_number": 1,
+      "section_name": "CIPLA LIMITED",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "CIPLA LIMITED\ngepeoioratonal\nbleeding; ulceration\n1\nIndustrial Area, Baddi,\nDist. Solan (H.P)\n9\nIbuprofen Tablets IP 400 mg ;\n9\n253",
+      "text": "CIPLA LIMITED\ngepeoioratonal\nbleeding; ulceration\n1\nIndustrial Area, Baddi,\nDist. Solan (H.P)\n9\nIbuprofen Tablets IP 400 mg ;\n9\n253"
+    },
+    {
+      "chunk_id": "chunk_005",
+      "page_number": 1,
+      "section_name": "IBUGESICC",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "IBUGESICC\n400\n1\nzguia-400",
+      "text": "IBUGESICC\n400\n1\nzguia-400"
+    },
+    {
+      "chunk_id": "chunk_006",
+      "page_number": 1,
+      "section_name": "Dosage: As directed by",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "Dosage: As directed by\n8\nby the Physician.\n0\n6\nEaphroien-(pated\ntablet conteosmg\nStore below 308C,\n1\nColour: Sunset Yellow FCF\nprotected from light and\n4\nmoisture.",
+      "text": "Dosage: As directed by\n8\nby the Physician.\n0\n6\nEaphroien-(pated\ntablet conteosmg\nStore below 308C,\n1\nColour: Sunset Yellow FCF\nprotected from light and\n4\nmoisture."
+    },
+    {
+      "chunk_id": "chunk_007",
+      "page_number": 1,
+      "section_name": "SCHEDULE H PRESCRIPTION",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "SCHEDULE H PRESCRIPTION\nKeep out of reach of\n1\n8",
+      "text": "SCHEDULE H PRESCRIPTION\nKeep out of reach of\n1\n8"
+    },
+    {
+      "chunk_id": "chunk_008",
+      "page_number": 1,
+      "section_name": "DRUG",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "DRUG\nCAUTION: Not to be sold\n90\nchildren:\nby retail without the prescription of a\nCipla\nRegistered Medical Practitioner:\n1\nMadde in India by:\nWARNING: Ibuprofen may cause\n1",
+      "text": "DRUG\nCAUTION: Not to be sold\n90\nchildren:\nby retail without the prescription of a\nCipla\nRegistered Medical Practitioner:\n1\nMadde in India by:\nWARNING: Ibuprofen may cause\n1"
+    },
+    {
+      "chunk_id": "chunk_009",
+      "page_number": 1,
+      "section_name": "CIPLA LIMITED",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "CIPLA LIMITED\n9a peoioretonal bleeding ulceration\nIndustrial Area, Baddi;\nDist. Solan (H.P:)\nor\nIhuinrofen Tablets IP 400 ma",
+      "text": "CIPLA LIMITED\n9a peoioretonal bleeding ulceration\nIndustrial Area, Baddi;\nDist. Solan (H.P:)\nor\nIhuinrofen Tablets IP 400 ma"
+    }
+  ]
+}

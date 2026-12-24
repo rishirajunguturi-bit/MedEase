@@ -1,0 +1,32 @@
+{
+  "document_id": "doc_warn",
+  "warnings_status": "success",
+  "message": "Extracted 2 grounded safety highlight(s) from the uploaded document.",
+  "warnings": [
+    {
+      "warning_id": "warn_001",
+      "document_id": "doc_warn",
+      "chunk_id": "c_contra",
+      "category": "Important Warning",
+      "section_name": "Contraindications",
+      "simplified_explanation": "Do not take this medicine if you have severe liver disease.",
+      "original_text": "Contraindication: Do not use in patients with severe hepatic impairment.",
+      "page_number": 2,
+      "extraction_method": "PDF_TEXT"
+    },
+    {
+      "warning_id": "warn_002",
+      "document_id": "doc_warn",
+      "chunk_id": "c_side",
+      "category": "Possible Side Effect",
+      "section_name": "Side Effects",
+      "simplified_explanation": "May cause nausea, skin rash, or dizziness.",
+      "original_text": "Possible side effects include nausea, rash, and dizziness.",
+      "page_number": 3,
+      "extraction_method": "PDF_TEXT"
+    }
+  ],
+  "total_warnings": 2,
+  "language": "en",
+  "language_name": "English"
+}

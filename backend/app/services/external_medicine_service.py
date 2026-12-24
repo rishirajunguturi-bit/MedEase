@@ -102,9 +102,12 @@ class ExternalMedicineService:
                 sources.append(
                     {
                         "source_type": "external",
+                        "title": title,
                         "source_title": title,
                         "organization": domain,
                         "url": uri,
+                        "source_category": "Verified Web Medical Source",
+                        "retrieval_status": "verified",
                         "retrieval_date": retrieval_date,
                     }
                 )
@@ -235,11 +238,13 @@ class ExternalMedicineService:
             summarized_answer
             if summarized_answer
             else (
-                f"**{section_label}** (from official FDA drug label for {active_ingredient or brand}):\n\n"
+                f"**{section_label}** (US FDA product-label information for {active_ingredient or brand}):\n\n"
                 f"{excerpt}\n\n"
                 "Always consult a qualified doctor or pharmacist before making medication decisions."
             )
         )
+        if summarized_answer and "us fda" not in final_answer.lower():
+            final_answer += "\n\n*Source note: Based on US FDA product-label information (openFDA/DailyMed).*"
 
         return {
             "status": "success",
@@ -247,12 +252,16 @@ class ExternalMedicineService:
             "sources": [
                 {
                     "source_type": "external",
-                    "source_title": f"FDA Drug Label ({section_label}) — {brand}",
+                    "title": f"US FDA Drug Label ({section_label}) — {brand}",
+                    "source_title": f"US FDA Drug Label ({section_label}) — {brand}",
                     "organization": "U.S. Food and Drug Administration (openFDA)",
                     "url": ref_url,
+                    "source_category": "US Regulatory Drug Label (openFDA)",
+                    "retrieval_status": "verified",
                     "retrieval_date": datetime.now(timezone.utc).date().isoformat(),
                 }
             ],
+            "source_verified": True,
         }
 
     def search_external_medicine_info(
@@ -280,7 +289,9 @@ class ExternalMedicineService:
 
         cache_key = f"{'|'.join(identity_parts).lower()}::{question.strip().lower()}"
         if cache_key in self._cache:
-            return self._cache[cache_key]
+            cached_copy = dict(self._cache[cache_key])
+            cached_copy["cached"] = True
+            return cached_copy
 
         med_summary = (
             f"Medicine Name: {medicine_name or 'Not specified'}\n"
@@ -348,11 +359,22 @@ class ExternalMedicineService:
         answer_text = (getattr(response, "text", None) or "").strip()
         sources = self._extract_grounding_sources(response)
 
-        if not answer_text:
+        # Stage A Task 3: Never classify an external response as verified without valid supporting sources
+        if not answer_text or not sources:
+            logger.warning(
+                "Gemini external search returned no verifiable sources (answer_len=%d, sources=%d); trying OpenFDA fallback.",
+                len(answer_text),
+                len(sources),
+            )
+            fallback = self._search_openfda_fallback(question, active_ingredient, medicine_name)
+            if fallback and fallback.get("sources"):
+                self._cache[cache_key] = fallback
+                return fallback
             return {
                 "status": "unavailable",
+                "source_verified": False,
                 "answer": (
-                    "Reliable external information could not be found for this medicine. "
+                    "Reliable, verifiable external medical sources could not be confirmed for this query. "
                     "Please consult a qualified doctor or pharmacist."
                 ),
                 "sources": [],
@@ -360,6 +382,7 @@ class ExternalMedicineService:
 
         result = {
             "status": "success",
+            "source_verified": True,
             "answer": answer_text,
             "sources": sources,
         }

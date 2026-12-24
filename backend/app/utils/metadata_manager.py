@@ -75,7 +75,10 @@ class MetadataManager:
                 {
                     "chunk_id": c["chunk_id"],
                     "page_number": c["page_number"],
+                    "section_name": c.get("section_name", "General Information"),
+                    "source_type": c.get("source_type", c["extraction_method"]),
                     "extraction_method": c["extraction_method"],
+                    "original_text": c.get("original_text", c["text"]),
                     "text": c["text"],
                 }
                 for c in chunks

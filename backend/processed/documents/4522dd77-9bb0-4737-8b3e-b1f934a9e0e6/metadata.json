@@ -1,0 +1,80 @@
+{
+  "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+  "filename": "amoxipen.jpeg",
+  "total_pages": 1,
+  "total_chunks": 6,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "brand_name": "AMOXIPEN 500",
+    "medicine_name": "AMOXIPEN 500",
+    "active_ingredient": "Amoxicillin",
+    "combination_ingredients": [
+      "Amoxicillin Trihydrate IP"
+    ],
+    "strength": "500 mg",
+    "dosage_form": "Capsule",
+    "manufacturer": "Cipla Ltd.",
+    "packaging_details": null,
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "section_name": "AMOXIPEN",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "AMOXIPEN\n500\n3al447-500",
+      "text": "AMOXIPEN\n500\n3al447-500"
+    },
+    {
+      "chunk_id": "chunk_002",
+      "page_number": 1,
+      "section_name": "Dosage",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "Dosage:\nEach hard gelatin capsule contains:\nAs directed by the Physician.\nAmoxicillin Trihydrate IP\nStore below 258C,\nequivalent to Amoxicillin\n500 mg\nprotected from moisture_\nKeep out of reach of children:\nWARNING: To be sold by retail on\nMfg: Lic. No.\nRegistered\nthe prescription of\nMedical Practitioner only:\n1",
+      "text": "Dosage:\nEach hard gelatin capsule contains:\nAs directed by the Physician.\nAmoxicillin Trihydrate IP\nStore below 258C,\nequivalent to Amoxicillin\n500 mg\nprotected from moisture_\nKeep out of reach of children:\nWARNING: To be sold by retail on\nMfg: Lic. No.\nRegistered\nthe prescription of\nMedical Practitioner only:\n1"
+    },
+    {
+      "chunk_id": "chunk_003",
+      "page_number": 1,
+      "section_name": "Manufacturer: M/502/2018",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "Manufacturer: M/502/2018\nCipla Ltd:\n1\nSchedule H1 Prescription Drug\nVerna Industrial Estate,\nWarning\nGoa; India\nAmoxicillin Capsules IP 500 mg\n9\n0\nG@",
+      "text": "Manufacturer: M/502/2018\nCipla Ltd:\n1\nSchedule H1 Prescription Drug\nVerna Industrial Estate,\nWarning\nGoa; India\nAmoxicillin Capsules IP 500 mg\n9\n0\nG@"
+    },
+    {
+      "chunk_id": "chunk_004",
+      "page_number": 1,
+      "section_name": "AMOXIPEN",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "AMOXIPEN\n500\n1\nSrinni 0-a50O U tonbine\n8",
+      "text": "AMOXIPEN\n500\n1\nSrinni 0-a50O U tonbine\n8"
+    },
+    {
+      "chunk_id": "chunk_005",
+      "page_number": 1,
+      "section_name": "Dosage",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "Dosage:\nAs directed by the Physician:\nAmoxicillin Trihydrate IP\n324\nequivalent to Amoxicillin\n500 mg\nStore below 258C,\nprotected from moisture.\nWARNING: To be sold by retail on\nKeep out of reach of children:\nthe prescription of a Registered\nMedical Practitioner only:",
+      "text": "Dosage:\nAs directed by the Physician:\nAmoxicillin Trihydrate IP\n324\nequivalent to Amoxicillin\n500 mg\nStore below 258C,\nprotected from moisture.\nWARNING: To be sold by retail on\nKeep out of reach of children:\nthe prescription of a Registered\nMedical Practitioner only:"
+    },
+    {
+      "chunk_id": "chunk_006",
+      "page_number": 1,
+      "section_name": "Manufacturer: M/502/2018",
+      "source_type": "OCR",
+      "extraction_method": "OCR",
+      "original_text": "Manufacturer: M/502/2018\nCipla Ltd:\n1\nSchedule H1 Prescription Drug\nVerna Industrial Estate,\nWarning\nGoa, India\nAmnvicillin Cansules IP 500ma",
+      "text": "Manufacturer: M/502/2018\nCipla Ltd:\n1\nSchedule H1 Prescription Drug\nVerna Industrial Estate,\nWarning\nGoa, India\nAmnvicillin Cansules IP 500ma"
+    }
+  ]
+}

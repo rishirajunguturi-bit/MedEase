@@ -67,10 +67,11 @@ class ChatMessageRecord(BaseModel):
     """Persisted conversation turn in MongoDB."""
 
     message_id: str
+    conversation_id: str = "default"
     document_id: str
     user_id: str = "default_user"
     question: str
-    language: str = "English"
+    language: str = "en"
     safety_triggered: bool = False
     safety_category: Optional[str] = None
     insufficient_info: bool = False
@@ -80,7 +81,8 @@ class ChatMessageRecord(BaseModel):
 
 
 class HistoryResponse(BaseModel):
-    """Conversation history and recent documents."""
+    """Conversation history."""
 
+    conversation_id: Optional[str] = None
     document_id: Optional[str] = None
     messages: List[ChatMessageRecord] = Field(default_factory=list)

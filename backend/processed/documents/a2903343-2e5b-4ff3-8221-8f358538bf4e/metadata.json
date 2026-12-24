@@ -1,0 +1,44 @@
+{
+  "document_id": "a2903343-2e5b-4ff3-8221-8f358538bf4e",
+  "filename": "cetrizine.jpeg",
+  "total_pages": 1,
+  "total_chunks": 3,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "brand_name": "CETZINE 10",
+    "medicine_name": "CETZINE 10",
+    "active_ingredient": "Cetirizine Hydrochloride",
+    "combination_ingredients": [
+      "Cetirizine Hydrochloride"
+    ],
+    "strength": "10 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "GlaxoSmithKline",
+    "packaging_details": "film-coated tablet",
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "extraction_method": "OCR",
+      "text": "CETZINE 10 Rosarected by the Physician 8 defF-10 Each film-coated tablet contains: Store protected from light and Cetirizine Hydrochloride IP moisture, below 25*C. 10 mg Keep out of reach of children. SCHEDULE H PRESCRIPTION 2 DRUG CAUTION: Not to be sold GSK by retail without the prescription of a Registered Medical Practitioner: Made in India by: GlaxoSmithKline ! Warning: May cause drowsiness"
+    },
+    {
+      "chunk_id": "chunk_002",
+      "page_number": 1,
+      "extraction_method": "OCR",
+      "text": ". Pharnie Besa Road; 1 Avoid driving or operating machinery: Worli, Mumbai, India 1 0 Cetirizine Hydrochloride 2 77 E2 Tablets IP 10 mg 9 8 CETZINE 10 Rosarected by the Physician Ie 32 ief7-10 Store protected from light and 28 Each film-coated tablet contains: moisture, below 25*C. Cetirizine Hydrochloride IP 10 mg Keep out of reach of children"
+    },
+    {
+      "chunk_id": "chunk_003",
+      "page_number": 1,
+      "extraction_method": "OCR",
+      "text": ". Cetirizine Hydrochloride IP 10 mg Keep out of reach of children. 2 3829 SCHEDULE H PRESCRIPTION DRUG CAUTION: Not to be sold GSK by retail without the prescription of Made in India by: a Registered Medical Practitioner: GlaxoSmithKline ! Warning: May cause drowsiness PharnicBesana Road; 1 Avoid driving or operating machinery: Worli, Mumbai, India Cetirizine Hvdrochloride"
+    }
+  ]
+}

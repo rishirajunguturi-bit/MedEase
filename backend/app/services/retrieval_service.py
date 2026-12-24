@@ -1,7 +1,8 @@
 import json
 import logging
+import re
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Set, Tuple
 
 from app.config import settings
 from app.services.embedding_service import embedding_service
@@ -9,11 +10,37 @@ from app.services.vectorstore_service import vectorstore_service
 
 logger = logging.getLogger(__name__)
 
+STOPWORDS: Set[str] = {
+    "what", "is", "are", "the", "this", "that", "for", "with", "and", "or",
+    "to", "of", "in", "on", "can", "i", "should", "how", "do", "does", "any",
+    "about", "it", "my", "me", "there", "be", "if", "when", "take", "taking",
+}
+
+SYNONYM_MAP: Dict[str, List[str]] = {
+    "precaution": ["warning", "warnings", "precautions", "avoid", "caution"],
+    "precautions": ["warning", "warnings", "precaution", "avoid", "caution"],
+    "warning": ["warnings", "precautions", "contraindications", "danger"],
+    "warnings": ["warning", "precautions", "contraindications", "danger"],
+    "use": ["uses", "used", "indication", "indications", "treat", "relief"],
+    "uses": ["use", "used", "indication", "indications", "treat", "relief"],
+    "side": ["adverse", "reaction", "reactions", "effects"],
+    "effects": ["adverse", "reaction", "reactions", "side"],
+    "interaction": ["interactions", "interact", "other", "medicines", "drugs"],
+    "interactions": ["interaction", "interact", "other", "medicines", "drugs"],
+    "store": ["storage", "stored", "keep", "temperature", "moisture"],
+    "storage": ["store", "stored", "keep", "temperature", "moisture"],
+    "dosage": ["dose", "tablets", "capsules", "hours", "daily", "directions"],
+    "dose": ["dosage", "tablets", "capsules", "hours", "daily", "directions"],
+    "pregnant": ["pregnancy", "breastfeeding", "nursing"],
+    "pregnancy": ["pregnant", "breastfeeding", "nursing"],
+}
+
 
 class RetrievalService:
     """
-    Performs document-isolated semantic search using the Phase 3.1 embedding model
-    and Phase 3.2 FAISS IndexFlatIP index.
+    Document-isolated Hybrid Retrieval Service combining:
+    - FAISS cosine similarity (semantic search)
+    - Lightweight keyword + section-name overlap with synonym expansion
     """
 
     def __init__(self, processed_dir: Path | None = None):
@@ -28,10 +55,6 @@ class RetrievalService:
             return json.load(f)
 
     def _ensure_index_ready(self, document_id: str) -> None:
-        """
-        If a document was uploaded in an earlier phase before FAISS indexing was added,
-        automatically build its chunks/embeddings/FAISS index from backend/uploads/.
-        """
         if vectorstore_service.index_exists(document_id):
             return
 
@@ -64,6 +87,38 @@ class RetrievalService:
                 original_filename=original_name,
             )
 
+    @staticmethod
+    def _preprocess_query_tokens(question: str) -> Tuple[List[str], Set[str]]:
+        tokens = [
+            t for t in re.findall(r"[a-z0-9]+", question.lower())
+            if len(t) > 1 and t not in STOPWORDS
+        ]
+        expanded: Set[str] = set(tokens)
+        for tok in tokens:
+            for syn in SYNONYM_MAP.get(tok, []):
+                expanded.add(syn)
+        return tokens, expanded
+
+    @staticmethod
+    def _keyword_overlap_score(
+        query_tokens: List[str],
+        expanded_tokens: Set[str],
+        chunk: Dict,
+    ) -> float:
+        if not expanded_tokens:
+            return 0.0
+        haystack = f"{chunk.get('section_name', '')} {chunk.get('text', '')}".lower()
+        doc_tokens = set(re.findall(r"[a-z0-9]+", haystack))
+        if not doc_tokens:
+            return 0.0
+
+        exact_hits = sum(1 for t in query_tokens if t in doc_tokens)
+        expanded_hits = sum(1 for t in expanded_tokens if t in doc_tokens)
+        denom = max(len(query_tokens), 1)
+        exact_ratio = min(exact_hits / denom, 1.0)
+        expanded_ratio = min(expanded_hits / max(len(expanded_tokens), 1), 1.0)
+        return 0.65 * exact_ratio + 0.35 * expanded_ratio
+
     def search(
         self,
         document_id: str,
@@ -72,8 +127,7 @@ class RetrievalService:
         min_similarity: float | None = None,
     ) -> Dict:
         """
-        Embed the user's question and search ONLY the specified document's FAISS index.
-        Returns original, unmodified leaflet chunks with page numbers and similarity scores.
+        Perform document-isolated hybrid (FAISS semantic + keyword) retrieval.
         """
         cleaned_doc_id = (document_id or "").strip()
         cleaned_question = (question or "").strip()
@@ -90,10 +144,7 @@ class RetrievalService:
             min_similarity if min_similarity is not None else settings.DEFAULT_MIN_SIMILARITY
         )
 
-        # Ensure index exists (auto-index legacy Phase 2 uploads if present in backend/uploads)
         self._ensure_index_ready(cleaned_doc_id)
-
-        # Load document-specific FAISS index and original chunk metadata
         index, _ = vectorstore_service.load_document_index(cleaned_doc_id)
         chunks = self._load_chunks(cleaned_doc_id)
 
@@ -102,33 +153,44 @@ class RetrievalService:
                 f"FAISS index ({index.ntotal}) and chunks.json ({len(chunks)}) are out of sync."
             )
 
-        # Reuse Phase 3.1 SentenceTransformer singleton to embed the question
+        query_tokens, expanded_tokens = self._preprocess_query_tokens(cleaned_question)
         query_vector = embedding_service.generate_embeddings([cleaned_question])
-        actual_k = min(k, index.ntotal)
-        scores, indices = index.search(query_vector, actual_k)
 
-        results: List[Dict] = []
+        # Retrieve a broader candidate pool from FAISS, then re-rank with hybrid score
+        pool_k = min(max(k * 2, 10), index.ntotal)
+        scores, indices = index.search(query_vector, pool_k)
+
+        candidates: List[Dict] = []
         for score, idx in zip(scores[0], indices[0]):
             if idx < 0 or idx >= len(chunks):
                 continue
-            sim_score = float(score)
-            if sim_score < threshold:
-                continue
-
+            semantic_score = float(score)
             chunk = chunks[idx]
-            # Strict document isolation check
             if chunk.get("document_id") != cleaned_doc_id:
                 continue
 
-            results.append(
+            kw_score = self._keyword_overlap_score(query_tokens, expanded_tokens, chunk)
+            hybrid_score = 0.75 * semantic_score + 0.25 * kw_score
+
+            # Keep if either semantic similarity or hybrid score clears threshold
+            if max(semantic_score, hybrid_score) < threshold:
+                continue
+
+            candidates.append(
                 {
                     "chunk_id": chunk["chunk_id"],
-                    "text": chunk["text"],
+                    "text": chunk.get("original_text", chunk["text"]),
                     "page_number": chunk["page_number"],
-                    "similarity_score": round(sim_score, 4),
+                    "section_name": chunk.get("section_name", "General Information"),
+                    "source_type": chunk.get("source_type", chunk["extraction_method"]),
+                    "similarity_score": round(semantic_score, 4),
+                    "relevance_score": round(hybrid_score, 4),
                     "extraction_method": chunk["extraction_method"],
                 }
             )
+
+        candidates.sort(key=lambda c: c["relevance_score"], reverse=True)
+        results = candidates[:k]
 
         return {
             "document_id": cleaned_doc_id,

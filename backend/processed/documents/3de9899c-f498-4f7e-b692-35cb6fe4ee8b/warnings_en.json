@@ -1,0 +1,21 @@
+{
+  "document_id": "3de9899c-f498-4f7e-b692-35cb6fe4ee8b",
+  "warnings_status": "success",
+  "message": "Extracted 1 grounded safety highlight(s) from the uploaded document.",
+  "warnings": [
+    {
+      "warning_id": "warn_001",
+      "document_id": "3de9899c-f498-4f7e-b692-35cb6fe4ee8b",
+      "chunk_id": "chunk_002",
+      "category": "Important Warning",
+      "section_name": "Warnings",
+      "simplified_explanation": "Do not use in severe liver impairment.",
+      "original_text": "Uses: Relief of mild to moderate pain and fever.\nWarning: Severe hepatic impairment contraindication. Keep out of reach of children.",
+      "page_number": 1,
+      "extraction_method": "PDF_TEXT"
+    }
+  ],
+  "total_warnings": 1,
+  "language": "en",
+  "language_name": "English"
+}

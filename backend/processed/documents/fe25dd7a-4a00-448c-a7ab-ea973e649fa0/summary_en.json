@@ -1,0 +1,68 @@
+{
+  "document_id": "fe25dd7a-4a00-448c-a7ab-ea973e649fa0",
+  "summary_status": "success",
+  "medicine_name": "IBUGESICC",
+  "summary": "Ibugesic 400 mg film-coated tablets contain the active ingredient ibuprofen as directed by a physician. The medication requires a prescription from a Registered Medical Practitioner and carries a warning that ibuprofen may cause gastrointestinal bleeding and ulceration. It should be stored below 30°C and protected from light and moisture.",
+  "detailed_information": "- Medicine Name: Ibugesic\n- Active Ingredient: Ibuprofen IP (400 mg per film-coated tablet)\n- Manufacturer: Cipla Limited\n- Warnings: May cause bleeding and ulceration\n- Dispensing: Not to be sold by retail without the prescription of a Registered Medical Practitioner\n- Storage: Store below 30°C, protected from light and moisture",
+  "quick_info": {
+    "brand_name": "IBUGESICC",
+    "active_ingredient": "Ibuprofen",
+    "strength": "400 mg",
+    "dosage_form": "Film-coated tablet",
+    "manufacturer": "CIPLA LIMITED",
+    "medicine_category": "Not available in the provided information"
+  },
+  "medicine_identification": {
+    "brand_name": "IBUGESICC",
+    "medicine_name": "IBUGESICC",
+    "active_ingredient": "Ibuprofen",
+    "combination_ingredients": [
+      "Ibuprofen"
+    ],
+    "strength": "400 mg",
+    "dosage_form": "Film-coated tablet",
+    "manufacturer": "CIPLA LIMITED",
+    "packaging_details": null,
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "source_origin": "uploaded_leaflet",
+  "sources": [
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "Dosage",
+      "extraction_method": "OCR",
+      "text": "Dosage:\nEach film-coated tablet contains:\nAs directed by the Physician\nIbuprofen IP\n400\nmg\nStore below 30*C,\nColour: Sunset Yellow FCF\nprotected from light and\nmoisture."
+    },
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "DRUG",
+      "extraction_method": "OCR",
+      "text": "DRUG\nKeep out of reach of\nCAUTION: Not to be sold\nby retail without the prescription of a\nchildren:\nRegistered Medical Practitioner:\nCipla\n1\nMaade in India by:\nE\nWARNING: Ibuprofen may cause"
+    },
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "IBUGESICC",
+      "extraction_method": "OCR",
+      "text": "IBUGESICC\n400\n1\nzguia-400"
+    },
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "CIPLA LIMITED",
+      "extraction_method": "OCR",
+      "text": "CIPLA LIMITED\ngepeoioratonal\nbleeding; ulceration\n1\nIndustrial Area, Baddi,\nDist. Solan (H.P)\n9\nIbuprofen Tablets IP 400 mg ;\n9\n253"
+    }
+  ],
+  "language": "en",
+  "language_name": "English"
+}

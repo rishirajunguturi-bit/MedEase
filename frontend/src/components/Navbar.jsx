@@ -8,11 +8,22 @@ export default function Navbar() {
   const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
-  const isHome = location.pathname === '/';
 
   useEffect(() => {
     setMobileOpen(false);
   }, [location.pathname]);
+
+  const navItems = [
+    { label: t('home'), to: '/', match: (p) => p === '/' },
+    {
+      label: 'Medicine Analysis',
+      to: '/dashboard',
+      match: (p) => p === '/dashboard' || p === '/chat',
+    },
+    { label: 'Symptom Guidance', to: '/symptoms', match: (p) => p === '/symptoms' },
+    { label: 'Medicine Comparison', to: '/compare', match: (p) => p === '/compare' },
+    { label: 'Chat History', to: '/history', match: (p) => p === '/history' },
+  ];
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
@@ -22,7 +33,7 @@ export default function Navbar() {
           className="flex items-center gap-2.5 text-slate-900 transition-opacity hover:opacity-90"
         >
           <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white shadow-sm">
-            <Pill className="h-5 w-5" />
+            <Pill className="h-5 w-5" aria-hidden="true" />
           </div>
           <span className="font-display text-lg font-bold tracking-tight text-slate-900">
             MedEase
@@ -30,45 +41,42 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-5 md:flex">
-          <Link
-            to="/"
-            className={`text-sm font-medium transition-colors ${
-              isHome ? 'text-teal-700' : 'text-slate-600 hover:text-teal-700'
-            }`}
-          >
-            {t('home')}
-          </Link>
-          <a
-            href="/#features"
-            className="text-sm font-medium text-slate-600 transition-colors hover:text-teal-700"
-          >
-            {t('features')}
-          </a>
+        <nav aria-label="Primary navigation" className="hidden items-center gap-5 lg:flex">
+          {navItems.map((item) => {
+            const active = item.match(location.pathname);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={active ? 'page' : undefined}
+                className={`rounded-md px-2 py-1 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-teal-50 text-teal-800 font-semibold'
+                    : 'text-slate-600 hover:text-teal-700'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <a
             href="/#how-it-works"
-            className="text-sm font-medium text-slate-600 transition-colors hover:text-teal-700"
+            className="rounded-md px-2 py-1 text-sm font-medium text-slate-600 transition-colors hover:text-teal-700"
           >
-            {t('howItWorks')}
+            About MedEase
           </a>
 
           <LanguageSelector />
-
-          <Link
-            to="/dashboard"
-            className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-teal-800"
-          >
-            {t('getStarted')}
-          </Link>
         </nav>
 
         {/* Mobile Controls */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-2 lg:hidden">
           <LanguageSelector />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
             className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -78,36 +86,36 @@ export default function Navbar() {
 
       {/* Mobile Dropdown */}
       {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 space-y-3 md:hidden">
-          <Link
-            to="/"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            {t('home')}
-          </Link>
-          <a
-            href="/#features"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            {t('features')}
-          </a>
+        <nav
+          aria-label="Mobile navigation"
+          className="border-t border-slate-200 bg-white px-4 py-4 space-y-1.5 lg:hidden"
+        >
+          {navItems.map((item) => {
+            const active = item.match(location.pathname);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMobileOpen(false)}
+                aria-current={active ? 'page' : undefined}
+                className={`block rounded-lg px-3 py-2 text-sm font-medium ${
+                  active
+                    ? 'bg-teal-50 text-teal-800 font-semibold'
+                    : 'text-slate-700 hover:bg-slate-50'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <a
             href="/#how-it-works"
             onClick={() => setMobileOpen(false)}
             className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
-            {t('howItWorks')}
+            About MedEase
           </a>
-          <Link
-            to="/dashboard"
-            onClick={() => setMobileOpen(false)}
-            className="block rounded-lg bg-teal-700 px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-teal-800"
-          >
-            {t('getStarted')}
-          </Link>
-        </div>
+        </nav>
       )}
     </header>
   );

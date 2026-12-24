@@ -3,17 +3,45 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Edit3,
   FileText,
   ListChecks,
   Pill,
   PlusCircle,
+  Trash2,
 } from 'lucide-react';
 import ChatWindow from '../components/ChatWindow';
-import { askLeaflet, identifyMedicine } from '../services/api';
+import MedicineOverviewCard from '../components/MedicineOverviewCard';
+import PrecautionHighlights from '../components/PrecautionHighlights';
+import {
+  askLeaflet,
+  clearChatHistory,
+  getChatHistory,
+  getDocumentWarnings,
+  getMedicineSummary,
+  identifyMedicine,
+} from '../services/api';
 import { useLanguage } from '../utils/i18n';
 
 const STORAGE_KEY = 'medicine_simplifier_recent_docs';
+
+function getOrCreateConversationId(docId) {
+  const key = `medease_conv_${docId}`;
+  try {
+    const existing = sessionStorage.getItem(key);
+    if (existing) return existing;
+    const fresh =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `conv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    sessionStorage.setItem(key, fresh);
+    return fresh;
+  } catch {
+    return `conv-${Date.now()}`;
+  }
+}
 
 const SAMPLE_MESSAGES = [
   {
@@ -42,6 +70,7 @@ export default function ChatPage() {
   const { language, setLanguage, t } = useLanguage();
 
   const [activeDocId, setActiveDocId] = useState(null);
+  const [conversationId, setConversationId] = useState(null);
   const [documentName, setDocumentName] = useState('Sample Medicine Leaflet.pdf');
   const [extractedPages, setExtractedPages] = useState([]);
   const [medInfo, setMedInfo] = useState(null);
@@ -58,6 +87,15 @@ export default function ChatPage() {
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  const [summaryData, setSummaryData] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [summaryError, setSummaryError] = useState('');
+
+  const [warningsData, setWarningsData] = useState(null);
+  const [warningsLoading, setWarningsLoading] = useState(false);
+  const [warningsError, setWarningsError] = useState('');
+  const [showExtractedText, setShowExtractedText] = useState(false);
+
   const availableSections = [
     { label: t('uses'), question: 'What is this medicine used for?' },
     { label: t('dosageInstructions'), question: 'What are the dosage instructions?' },
@@ -73,16 +111,55 @@ export default function ChatPage() {
         const docs = JSON.parse(saved);
         const match = docId ? docs.find((d) => d.id === docId) : docs[0];
         if (match?.id && match?.name) {
+          const convId = getOrCreateConversationId(match.id);
           setActiveDocId(match.id);
+          setConversationId(convId);
           setDocumentName(match.name);
           setExtractedPages(Array.isArray(match.extractedText) ? match.extractedText : []);
           setMessages([]);
           setErrorMessage('');
 
+          getChatHistory(match.id, convId)
+            .then((hist) => {
+              const past = (hist?.messages || []).flatMap((m) => [
+                {
+                  id: `${m.message_id}-q`,
+                  role: 'user',
+                  content: m.question,
+                },
+                {
+                  id: `${m.message_id}-a`,
+                  role: 'assistant',
+                  languageCode: m.language || 'en',
+                  answerStatus: m.safety_triggered
+                    ? 'safety_blocked'
+                    : m.insufficient_info
+                    ? 'insufficient_context'
+                    : 'success',
+                  safetyNotice: m.structured_answer?.important_warnings || null,
+                  content: m.structured_answer?.simple_explanation || '',
+                  informationSources: (m.citations || []).map((c) => ({
+                    source_type: c.original_text?.startsWith('http') ? 'external' : 'leaflet',
+                    source_title: c.section_name || 'Uploaded Medicine Leaflet',
+                    page_number: c.page_number,
+                    text: c.original_text?.startsWith('http') ? null : c.original_text,
+                    url: c.original_text?.startsWith('http') ? c.original_text : null,
+                  })),
+                },
+              ]);
+              if (past.length > 0) {
+                setMessages(past);
+              }
+            })
+            .catch(() => {});
+
           if (match.medicineIdentification) {
             setMedInfo(match.medicineIdentification);
             setConfirmForm({
-              medicine_name: match.medicineIdentification.medicine_name || '',
+              medicine_name:
+                match.medicineIdentification.brand_name ||
+                match.medicineIdentification.medicine_name ||
+                '',
               active_ingredient: match.medicineIdentification.active_ingredient || '',
               strength: match.medicineIdentification.strength || '',
               manufacturer: match.medicineIdentification.manufacturer || '',
@@ -92,7 +169,7 @@ export default function ChatPage() {
               .then((identified) => {
                 setMedInfo(identified);
                 setConfirmForm({
-                  medicine_name: identified.medicine_name || '',
+                  medicine_name: identified.brand_name || identified.medicine_name || '',
                   active_ingredient: identified.active_ingredient || '',
                   strength: identified.strength || '',
                   manufacturer: identified.manufacturer || '',
@@ -106,6 +183,30 @@ export default function ChatPage() {
       // Ignore localStorage parse errors
     }
   }, [docId]);
+
+  const loadMedicineIntelligence = async (targetDocId, targetLang) => {
+    if (!targetDocId) return;
+    setSummaryLoading(true);
+    setSummaryError('');
+    setWarningsLoading(true);
+    setWarningsError('');
+
+    getMedicineSummary({ documentId: targetDocId, language: targetLang })
+      .then((res) => setSummaryData(res))
+      .catch((err) => setSummaryError(err.message || 'Could not load medicine summary.'))
+      .finally(() => setSummaryLoading(false));
+
+    getDocumentWarnings({ documentId: targetDocId, language: targetLang })
+      .then((res) => setWarningsData(res))
+      .catch((err) => setWarningsError(err.message || 'Could not extract warnings.'))
+      .finally(() => setWarningsLoading(false));
+  };
+
+  useEffect(() => {
+    if (activeDocId) {
+      loadMedicineIntelligence(activeDocId, language);
+    }
+  }, [activeDocId, language]);
 
   const handleConfirmMedicine = async (e) => {
     e.preventDefault();
@@ -127,6 +228,7 @@ export default function ChatPage() {
         d.id === activeDocId ? { ...d, medicineIdentification: updated } : d
       );
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      loadMedicineIntelligence(activeDocId, language);
     } catch (err) {
       setErrorMessage(err.message);
     } finally {
@@ -136,6 +238,28 @@ export default function ChatPage() {
 
   const handleNewConversation = () => {
     setErrorMessage('');
+    if (!activeDocId) {
+      setMessages(SAMPLE_MESSAGES);
+      return;
+    }
+    const fresh =
+      typeof crypto !== 'undefined' && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `conv-${Date.now()}`;
+    try {
+      sessionStorage.setItem(`medease_conv_${activeDocId}`, fresh);
+    } catch {}
+    setConversationId(fresh);
+    setMessages([]);
+  };
+
+  const handleClearConversation = async () => {
+    setErrorMessage('');
+    if (activeDocId && conversationId) {
+      try {
+        await clearChatHistory(conversationId, activeDocId);
+      } catch {}
+    }
     setMessages(activeDocId ? [] : SAMPLE_MESSAGES);
   };
 
@@ -162,14 +286,27 @@ export default function ChatPage() {
       return true;
     }
 
+    // Build recent history pairs for context-aware follow-up resolution
+    const recentTurns = [];
+    for (let i = 0; i < messages.length - 1; i++) {
+      if (messages[i].role === 'user' && messages[i + 1].role === 'assistant') {
+        recentTurns.push({
+          question: messages[i].content,
+          answer: messages[i + 1].content,
+        });
+      }
+    }
+
     setMessages((prev) => [...prev, userMsg]);
     setIsSending(true);
     try {
       const response = await askLeaflet({
         documentId: activeDocId,
+        conversationId,
         question: questionText,
         language,
         topK: 5,
+        conversationHistory: recentTurns.slice(-4),
       });
 
       setMessages((prev) => [
@@ -183,6 +320,9 @@ export default function ChatPage() {
           sourceOrigin: response.source_origin,
           content: response.answer,
           englishAnswer: response.english_answer || response.answer,
+          safetyNotice: response.safety_notice || null,
+          medicalTerms: response.medical_terms || [],
+          followUpQuestions: response.follow_up_questions || [],
           translationNotice: response.translation_notice,
           sources: response.sources || [],
           informationSources: response.information_sources || [],
@@ -205,7 +345,7 @@ export default function ChatPage() {
           {/* Left Sidebar */}
           <aside className="lg:col-span-4 xl:col-span-3 space-y-5">
             {/* Uploaded Medicine Document Card */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                   {t('medicineInformation')}
@@ -232,14 +372,24 @@ export default function ChatPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleNewConversation}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-teal-700 bg-white px-4 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-50"
-              >
-                <PlusCircle className="h-4 w-4" />
-                {t('newConversation')}
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={handleNewConversation}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-teal-700 bg-white px-2.5 py-2 text-xs font-semibold text-teal-700 transition hover:bg-teal-50"
+                >
+                  <PlusCircle className="h-3.5 w-3.5" />
+                  {t('newConversation')}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleClearConversation}
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Clear
+                </button>
+              </div>
             </div>
 
             {/* MEDICINE IDENTIFIED Card */}
@@ -263,16 +413,27 @@ export default function ChatPage() {
                 {!isEditingMed ? (
                   <div className="space-y-1.5 text-xs text-slate-700">
                     <p>
-                      <span className="font-semibold">Medicine Name:</span>{' '}
-                      {medInfo.medicine_name || 'Not identified'}
+                      <span className="font-semibold">Brand Name:</span>{' '}
+                      {medInfo.brand_name || medInfo.medicine_name || 'Not identified'}
                     </p>
                     <p>
                       <span className="font-semibold">Active Ingredient:</span>{' '}
                       {medInfo.active_ingredient || 'Not identified'}
                     </p>
+                    {Array.isArray(medInfo.combination_ingredients) &&
+                      medInfo.combination_ingredients.length > 1 && (
+                        <p>
+                          <span className="font-semibold">Combination:</span>{' '}
+                          {medInfo.combination_ingredients.join(' + ')}
+                        </p>
+                      )}
                     <p>
                       <span className="font-semibold">Strength:</span>{' '}
                       {medInfo.strength || 'Not specified'}
+                    </p>
+                    <p>
+                      <span className="font-semibold">Dosage Form:</span>{' '}
+                      {medInfo.dosage_form || 'Not specified'}
                     </p>
                     <p>
                       <span className="font-semibold">Manufacturer:</span>{' '}
@@ -301,7 +462,7 @@ export default function ChatPage() {
                   <form onSubmit={handleConfirmMedicine} className="space-y-2 text-xs">
                     <input
                       type="text"
-                      placeholder="Medicine Name (e.g. Pacimol-500)"
+                      placeholder="Brand Name (e.g. Pacimol-500)"
                       value={confirmForm.medicine_name}
                       onChange={(e) =>
                         setConfirmForm((p) => ({ ...p, medicine_name: e.target.value }))
@@ -373,34 +534,69 @@ export default function ChatPage() {
           <div className="lg:col-span-8 xl:col-span-9 space-y-6">
             {extractedPages.length > 0 && (
               <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
-                  <h3 className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
-                    <BookOpen className="h-4 w-4 text-teal-700" />
-                    {t('extractedPreviewTitle')} ({extractedPages.length} {t('pageNumber')})
-                  </h3>
-                  <span className="text-xs text-slate-500">{t('originalExtractedText')}</span>
-                </div>
-                <div className="space-y-3 max-h-52 overflow-y-auto pr-1">
-                  {extractedPages.map((p) => (
-                    <div
-                      key={p.page}
-                      className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1"
-                    >
-                      <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-                        <span>
-                          {t('pageNumber')} {p.page}
-                        </span>
-                        <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700 border border-blue-100">
-                          {p.method}
-                        </span>
+                <button
+                  type="button"
+                  onClick={() => setShowExtractedText((prev) => !prev)}
+                  className="w-full flex items-center justify-between text-left"
+                >
+                  <span className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
+                    <BookOpen className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                    Uploaded Document Details ({extractedPages.length} {t('pageNumber')})
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700">
+                    {showExtractedText ? (
+                      <>
+                        Hide <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                      </>
+                    ) : (
+                      <>
+                        Expand <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                      </>
+                    )}
+                  </span>
+                </button>
+                {showExtractedText && (
+                  <div className="space-y-3 max-h-60 overflow-y-auto pr-1 border-t border-slate-100 pt-3">
+                    {extractedPages.map((p) => (
+                      <div
+                        key={p.page}
+                        className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1"
+                      >
+                        <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                          <span>
+                            {t('pageNumber')} {p.page}
+                          </span>
+                          <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700 border border-blue-100">
+                            {p.method}
+                          </span>
+                        </div>
+                        <p className="text-xs leading-relaxed text-slate-600 whitespace-pre-line">
+                          {p.text}
+                        </p>
                       </div>
-                      <p className="text-xs leading-relaxed text-slate-600 whitespace-pre-line">
-                        {p.text}
-                      </p>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
               </div>
+            )}
+
+            {activeDocId && (
+              <MedicineOverviewCard
+                summaryData={summaryData}
+                loading={summaryLoading}
+                error={summaryError}
+                onRetry={() => loadMedicineIntelligence(activeDocId, language)}
+                onRequestConfirm={() => setIsEditingMed(true)}
+              />
+            )}
+
+            {activeDocId && (
+              <PrecautionHighlights
+                warningsData={warningsData}
+                loading={warningsLoading}
+                error={warningsError}
+                onRetry={() => loadMedicineIntelligence(activeDocId, language)}
+              />
             )}
 
             <ChatWindow

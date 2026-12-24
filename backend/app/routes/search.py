@@ -67,10 +67,10 @@ async def search_leaflet(request: SearchRequest):
     except RuntimeError as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(exc),
+            detail="Vector search index could not be loaded.",
         ) from exc
     except Exception as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Semantic search failed: {exc}",
+            detail="Semantic search failed. Please try again.",
         ) from exc

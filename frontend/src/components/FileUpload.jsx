@@ -1,18 +1,29 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   CheckCircle2,
   FileText,
   Image as ImageIcon,
+  Loader2,
+  RefreshCw,
   Trash2,
   UploadCloud,
   XCircle,
 } from 'lucide-react';
-import { uploadLeaflet } from '../services/api';
+import { getJobStatus, retryJob, uploadLeaflet } from '../services/api';
 import { useLanguage } from '../utils/i18n';
 import LoadingSpinner from './LoadingSpinner';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png'];
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+
+const PIPELINE_STAGES = [
+  { key: 'UPLOADED', label: 'Document uploaded' },
+  { key: 'EXTRACTING', label: 'Extracting document text' },
+  { key: 'IDENTIFYING', label: 'Identifying medicine' },
+  { key: 'INDEXING', label: 'Preparing document search' },
+  { key: 'GENERATING_SUMMARY', label: 'Generating medicine summary' },
+  { key: 'EXTRACTING_PRECAUTIONS', label: 'Extracting important precautions' },
+];
 
 function formatBytes(bytes) {
   if (bytes < 1024) return `${bytes} B`;
@@ -26,9 +37,18 @@ export default function FileUpload({ onAnalyze }) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [progress, setProgress] = useState(0);
-  const [statusText, setStatusText] = useState('');
+  const [uploadPercent, setUploadPercent] = useState(0);
+  const [jobState, setJobState] = useState(null);
+  const [completedStages, setCompletedStages] = useState([]);
+  const [failedJobId, setFailedJobId] = useState(null);
   const [error, setError] = useState('');
+  const pollTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+    };
+  }, []);
 
   const validateAndSetFile = (file) => {
     setError('');
@@ -57,52 +77,101 @@ export default function FileUpload({ onAnalyze }) {
   };
 
   const handleRemoveFile = () => {
+    if (pollTimerRef.current) clearInterval(pollTimerRef.current);
     setSelectedFile(null);
-    setProgress(0);
-    setStatusText('');
+    setUploadPercent(0);
+    setJobState(null);
+    setCompletedStages([]);
+    setFailedJobId(null);
     setError('');
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
   };
 
+  const startPollingJob = (jobId) => {
+    if (pollTimerRef.current) clearInterval(pollTimerRef.current);
+    pollTimerRef.current = setInterval(async () => {
+      try {
+        const job = await getJobStatus(jobId);
+        setJobState(job.status);
+        setCompletedStages(job.completed_stages || []);
+
+        if (job.status === 'COMPLETED' && job.result) {
+          clearInterval(pollTimerRef.current);
+          pollTimerRef.current = null;
+          setIsProcessing(false);
+          setSelectedFile(null);
+          setFailedJobId(null);
+          if (fileInputRef.current) fileInputRef.current.value = '';
+          if (onAnalyze) onAnalyze(job.result);
+        } else if (job.status === 'FAILED') {
+          clearInterval(pollTimerRef.current);
+          pollTimerRef.current = null;
+          setIsProcessing(false);
+          setFailedJobId(jobId);
+          setError(job.error || 'Document processing failed. You can retry safely.');
+        }
+      } catch (err) {
+        clearInterval(pollTimerRef.current);
+        pollTimerRef.current = null;
+        setIsProcessing(false);
+        setError(err.message || t('networkError'));
+      }
+    }, 1200);
+  };
+
   const handleAnalyze = async () => {
-    if (!selectedFile) {
-      setError('Please select a medicine leaflet file before analyzing.');
+    if (!selectedFile || isProcessing) {
+      if (!selectedFile) setError('Please select a medicine leaflet file before analyzing.');
       return;
     }
 
     setIsProcessing(true);
-    setProgress(0);
-    setStatusText(t('loading'));
+    setUploadPercent(0);
+    setJobState('UPLOADING');
+    setCompletedStages([]);
+    setFailedJobId(null);
     setError('');
 
     try {
       const responseData = await uploadLeaflet(selectedFile, (progressEvent) => {
         if (progressEvent.total) {
           const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-          setProgress(percent);
-          if (percent >= 100) {
-            setStatusText(t('processingLeaflet'));
-          }
+          setUploadPercent(percent);
         }
       });
 
-      setStatusText(t('uploadSuccessful'));
-      setSelectedFile(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-
-      if (onAnalyze) {
-        onAnalyze(responseData);
+      if (responseData.processing_id) {
+        setJobState(responseData.status || 'UPLOADED');
+        setCompletedStages([responseData.status || 'UPLOADED']);
+        startPollingJob(responseData.processing_id);
+      } else {
+        setIsProcessing(false);
+        setSelectedFile(null);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        if (onAnalyze) onAnalyze(responseData);
       }
     } catch (err) {
       setError(err.message || t('networkError'));
-      setProgress(0);
-      setStatusText('');
-    } finally {
+      setUploadPercent(0);
+      setJobState(null);
       setIsProcessing(false);
+    }
+  };
+
+  const handleRetry = async () => {
+    if (!failedJobId) return;
+    setError('');
+    setIsProcessing(true);
+    setJobState('UPLOADED');
+    setCompletedStages(['UPLOADED']);
+    try {
+      await retryJob(failedJobId);
+      startPollingJob(failedJobId);
+    } catch (err) {
+      setIsProcessing(false);
+      setError(err.message || 'Retry failed.');
     }
   };
 
@@ -181,19 +250,64 @@ export default function FileUpload({ onAnalyze }) {
         </div>
       )}
 
-      {/* Upload & Extraction Progress UI */}
+      {/* Real Backend Processing Stages */}
       {isProcessing && (
-        <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 space-y-2">
+        <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <LoadingSpinner size="sm" label={statusText || t('loading')} />
-            <span className="text-xs font-semibold text-teal-800">{progress}%</span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-teal-100">
-            <div
-              className="h-full rounded-full bg-teal-700 transition-all duration-200"
-              style={{ width: `${Math.max(progress, 10)}%` }}
+            <LoadingSpinner
+              size="sm"
+              label={
+                jobState === 'UPLOADING'
+                  ? `Uploading document (${uploadPercent}%)...`
+                  : 'Processing document in background...'
+              }
             />
           </div>
+          <ul className="space-y-1.5 text-xs">
+            {PIPELINE_STAGES.map((st, idx) => {
+              const isCurrent = jobState === st.key;
+              const stageIdx = PIPELINE_STAGES.findIndex((s) => s.key === jobState);
+              const isDone =
+                completedStages.includes('COMPLETED') ||
+                (completedStages.includes(st.key) && !isCurrent) ||
+                (stageIdx > idx);
+              return (
+                <li key={st.key} className="flex items-center gap-2">
+                  {isDone ? (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-teal-700 shrink-0" />
+                  ) : isCurrent ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-700 shrink-0" />
+                  ) : (
+                    <span className="h-3.5 w-3.5 rounded-full border border-slate-300 shrink-0" />
+                  )}
+                  <span
+                    className={
+                      isDone
+                        ? 'font-medium text-teal-900'
+                        : isCurrent
+                        ? 'font-semibold text-teal-800'
+                        : 'text-slate-500'
+                    }
+                  >
+                    {st.label}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {failedJobId && error && (
+        <div className="flex justify-end">
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Retry Processing
+          </button>
         </div>
       )}
 

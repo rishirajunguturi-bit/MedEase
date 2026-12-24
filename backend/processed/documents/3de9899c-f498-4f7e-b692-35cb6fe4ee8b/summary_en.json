@@ -1,0 +1,43 @@
+{
+  "document_id": "3de9899c-f498-4f7e-b692-35cb6fe4ee8b",
+  "summary_status": "success",
+  "medicine_name": "Pacimol-500",
+  "summary": "Pacimol-500 contains paracetamol 500 mg used for pain relief and fever.",
+  "detailed_information": "- Relief of mild to moderate pain and fever.",
+  "quick_info": {
+    "brand_name": "Pacimol-500",
+    "active_ingredient": "Paracetamol",
+    "strength": "500 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "Ipca Laboratories",
+    "medicine_category": "Analgesic"
+  },
+  "medicine_identification": {
+    "brand_name": "Pacimol-500",
+    "medicine_name": "Pacimol-500",
+    "active_ingredient": "Paracetamol",
+    "combination_ingredients": [
+      "Paracetamol"
+    ],
+    "strength": "500 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "Ipca Laboratories",
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "source_origin": "uploaded_leaflet",
+  "sources": [
+    {
+      "source_type": "leaflet",
+      "source_title": "Uploaded Medicine Leaflet",
+      "page_number": 1,
+      "section_name": "General Information",
+      "extraction_method": "PDF_TEXT",
+      "text": "Pacimol-500 Paracetamol Tablets IP 500 mg.\nManufactured by Ipca Laboratories."
+    }
+  ],
+  "language": "en",
+  "language_name": "English"
+}

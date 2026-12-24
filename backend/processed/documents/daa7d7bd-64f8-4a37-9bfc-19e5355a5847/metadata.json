@@ -1,0 +1,43 @@
+{
+  "document_id": "daa7d7bd-64f8-4a37-9bfc-19e5355a5847",
+  "filename": "e2e_pacimol.pdf",
+  "total_pages": 1,
+  "total_chunks": 2,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "brand_name": "Pacimol-500",
+    "medicine_name": "Pacimol-500",
+    "active_ingredient": "Paracetamol",
+    "combination_ingredients": [
+      "Paracetamol"
+    ],
+    "strength": "500 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "Ipca Laboratories",
+    "missing_fields": [],
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "section_name": "General Information",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "Pacimol-500 Paracetamol Tablets IP 500 mg.\nManufactured by Ipca Laboratories.",
+      "text": "Pacimol-500 Paracetamol Tablets IP 500 mg.\nManufactured by Ipca Laboratories."
+    },
+    {
+      "chunk_id": "chunk_002",
+      "page_number": 1,
+      "section_name": "Uses: Relief of mild to moderate pain and fever.",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "Uses: Relief of mild to moderate pain and fever.\nWarning: Severe hepatic impairment contraindication. Keep out of reach of children.",
+      "text": "Uses: Relief of mild to moderate pain and fever.\nWarning: Severe hepatic impairment contraindication. Keep out of reach of children."
+    }
+  ]
+}

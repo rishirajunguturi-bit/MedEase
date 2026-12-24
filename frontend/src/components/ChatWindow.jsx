@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, FileText, Send, ShieldCheck } from 'lucide-react';
+import { AlertCircle, FileText, Mic, MicOff, Send, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '../utils/i18n';
 import ChatMessage from './ChatMessage';
 import LanguageSelector from './LanguageSelector';
@@ -17,23 +17,60 @@ export default function ChatWindow({
   const { t } = useLanguage();
   const [inputValue, setInputValue] = useState('');
   const [validationError, setValidationError] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
   const bottomRef = useRef(null);
+
+  const speechRecCtor =
+    typeof window !== 'undefined'
+      ? window.SpeechRecognition || window.webkitSpeechRecognition
+      : null;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isSending]);
 
-  const submitMessage = async () => {
-    const trimmed = inputValue.trim();
+  const handleToggleMic = () => {
+    if (!speechRecCtor) return;
+    if (isListening && recognitionRef.current) {
+      recognitionRef.current.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const rec = new speechRecCtor();
+    const langMap = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN', ta: 'ta-IN', kn: 'kn-IN' };
+    rec.lang = langMap[language] || 'en-US';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript || '';
+      if (transcript) {
+        setInputValue((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      }
+    };
+    rec.onend = () => setIsListening(false);
+    rec.onerror = () => setIsListening(false);
+
+    recognitionRef.current = rec;
+    setIsListening(true);
+    rec.start();
+  };
+
+  const submitMessage = async (overrideQuestion = null) => {
+    const raw = overrideQuestion !== null ? overrideQuestion : inputValue;
+    const trimmed = raw.trim();
     if (!trimmed) {
       setValidationError(t('emptyQuestionError'));
       return;
     }
     setValidationError('');
-    setInputValue('');
+    if (overrideQuestion === null) {
+      setInputValue('');
+    }
 
     const succeeded = await onSendMessage(trimmed);
-    if (succeeded === false) {
+    if (succeeded === false && overrideQuestion === null) {
       setInputValue(trimmed);
     }
   };
@@ -81,8 +118,14 @@ export default function ChatWindow({
 
       {/* Messages Area */}
       <div className="flex-1 overflow-y-auto bg-slate-50/50 p-5 space-y-5">
-        {messages.map((msg) => (
-          <ChatMessage key={msg.id} message={msg} />
+        {messages.map((msg, idx) => (
+          <ChatMessage
+            key={msg.id}
+            message={msg}
+            isLatest={idx === messages.length - 1}
+            isSending={isSending}
+            onFollowUpClick={(q) => !isSending && submitMessage(q)}
+          />
         ))}
 
         {isSending && (
@@ -121,6 +164,23 @@ export default function ChatWindow({
             disabled={isSending}
             className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20"
           />
+
+          {speechRecCtor && (
+            <button
+              type="button"
+              onClick={handleToggleMic}
+              disabled={isSending}
+              title={isListening ? 'Stop listening' : 'Speak your question'}
+              className={`inline-flex items-center justify-center rounded-xl border p-2.5 transition ${
+                isListening
+                  ? 'border-rose-300 bg-rose-50 text-rose-700 animate-pulse'
+                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </button>
+          )}
+
           <button
             type="submit"
             disabled={isSending}

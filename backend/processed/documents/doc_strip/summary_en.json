@@ -1,0 +1,34 @@
+{
+  "document_id": "doc_strip",
+  "summary_status": "success",
+  "medicine_name": "Cetzine 10",
+  "summary": "Cetzine 10 is an antihistamine used for allergy symptom relief.",
+  "detailed_information": "- Relieves sneezing and watery eyes.",
+  "quick_info": {
+    "brand_name": "Cetzine 10",
+    "active_ingredient": "Not available in the provided information",
+    "strength": "10 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "GSK",
+    "medicine_category": "Antihistamine"
+  },
+  "medicine_identification": {
+    "brand_name": "Cetzine 10",
+    "active_ingredient": null,
+    "strength": "10 mg",
+    "dosage_form": "Tablet",
+    "manufacturer": "GSK",
+    "identification_status": "identified",
+    "needs_confirmation": false
+  },
+  "source_origin": "external_medical_info",
+  "sources": [
+    {
+      "source_type": "external",
+      "source_title": "CDSCO",
+      "url": "https://cdsco.gov.in"
+    }
+  ],
+  "language": "en",
+  "language_name": "English"
+}

@@ -1,0 +1,98 @@
+{
+  "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+  "warnings_status": "success",
+  "message": "Extracted 8 grounded safety highlight(s) from the uploaded document.",
+  "warnings": [
+    {
+      "warning_id": "warn_001",
+      "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+      "chunk_id": "chunk_002",
+      "category": "Other Safety Information",
+      "section_name": "Storage",
+      "simplified_explanation": "Store below 258C, protected from moisture.",
+      "original_text": "Dosage:\nEach hard gelatin capsule contains:\nAs directed by the Physician.\nAmoxicillin Trihydrate IP\nStore below 258C,\nequivalent to Amoxicillin\n500 mg\nprotected from moisture_\nKeep out of reach of children:\nWARNING: To be sold by retail on\nMfg: Lic. No.\nRegistered\nthe prescription of\nMedical Practitioner only:\n1",
+      "page_number": 1,
+      "extraction_method": "OCR"
+    },
+    {
+      "warning_id": "warn_002",
+      "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+      "chunk_id": "chunk_002",
+      "category": "Other Safety Information",
+      "section_name": "Safety",
+      "simplified_explanation": "Keep out of reach of children.",
+      "original_text": "Dosage:\nEach hard gelatin capsule contains:\nAs directed by the Physician.\nAmoxicillin Trihydrate IP\nStore below 258C,\nequivalent to Amoxicillin\n500 mg\nprotected from moisture_\nKeep out of reach of children:\nWARNING: To be sold by retail on\nMfg: Lic. No.\nRegistered\nthe prescription of\nMedical Practitioner only:\n1",
+      "page_number": 1,
+      "extraction_method": "OCR"
+    },
+    {
+      "warning_id": "warn_003",
+      "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+      "chunk_id": "chunk_002",
+      "category": "Important Warning",
+      "section_name": "Prescription Requirement",
+      "simplified_explanation": "To be sold by retail on the prescription of a Registered Medical Practitioner only.",
+      "original_text": "Dosage:\nEach hard gelatin capsule contains:\nAs directed by the Physician.\nAmoxicillin Trihydrate IP\nStore below 258C,\nequivalent to Amoxicillin\n500 mg\nprotected from moisture_\nKeep out of reach of children:\nWARNING: To be sold by retail on\nMfg: Lic. No.\nRegistered\nthe prescription of\nMedical Practitioner only:\n1",
+      "page_number": 1,
+      "extraction_method": "OCR"
+    },
+    {
+      "warning_id": "warn_004",
+      "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+      "chunk_id": "chunk_003",
+      "category": "Important Warning",
+      "section_name": "Prescription Drug",
+      "simplified_explanation": "Schedule H1 Prescription Drug.",
+      "original_text": "Manufacturer: M/502/2018\nCipla Ltd:\n1\nSchedule H1 Prescription Drug\nVerna Industrial Estate,\nWarning\nGoa; India\nAmoxicillin Capsules IP 500 mg\n9\n0\nG@",
+      "page_number": 1,
+      "extraction_method": "OCR"
+    },
+    {
+      "warning_id": "warn_005",
+      "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+      "chunk_id": "chunk_005",
+      "category": "Other Safety Information",
+      "section_name": "Storage",
+      "simplified_explanation": "Store below 258C, protected from moisture.",
+      "original_text": "Dosage:\nAs directed by the Physician:\nAmoxicillin Trihydrate IP\n324\nequivalent to Amoxicillin\n500 mg\nStore below 258C,\nprotected from moisture.\nWARNING: To be sold by retail on\nKeep out of reach of children:\nthe prescription of a Registered\nMedical Practitioner only:",
+      "page_number": 1,
+      "extraction_method": "OCR"
+    },
+    {
+      "warning_id": "warn_006",
+      "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+      "chunk_id": "chunk_005",
+      "category": "Other Safety Information",
+      "section_name": "Safety",
+      "simplified_explanation": "Keep out of reach of children.",
+      "original_text": "Dosage:\nAs directed by the Physician:\nAmoxicillin Trihydrate IP\n324\nequivalent to Amoxicillin\n500 mg\nStore below 258C,\nprotected from moisture.\nWARNING: To be sold by retail on\nKeep out of reach of children:\nthe prescription of a Registered\nMedical Practitioner only:",
+      "page_number": 1,
+      "extraction_method": "OCR"
+    },
+    {
+      "warning_id": "warn_007",
+      "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+      "chunk_id": "chunk_005",
+      "category": "Important Warning",
+      "section_name": "Prescription Requirement",
+      "simplified_explanation": "To be sold by retail on the prescription of a Registered Medical Practitioner only.",
+      "original_text": "Dosage:\nAs directed by the Physician:\nAmoxicillin Trihydrate IP\n324\nequivalent to Amoxicillin\n500 mg\nStore below 258C,\nprotected from moisture.\nWARNING: To be sold by retail on\nKeep out of reach of children:\nthe prescription of a Registered\nMedical Practitioner only:",
+      "page_number": 1,
+      "extraction_method": "OCR"
+    },
+    {
+      "warning_id": "warn_008",
+      "document_id": "4522dd77-9bb0-4737-8b3e-b1f934a9e0e6",
+      "chunk_id": "chunk_006",
+      "category": "Important Warning",
+      "section_name": "Prescription Drug",
+      "simplified_explanation": "Schedule H1 Prescription Drug.",
+      "original_text": "Manufacturer: M/502/2018\nCipla Ltd:\n1\nSchedule H1 Prescription Drug\nVerna Industrial Estate,\nWarning\nGoa, India\nAmnvicillin Cansules IP 500ma",
+      "page_number": 1,
+      "extraction_method": "OCR"
+    }
+  ],
+  "total_warnings": 8,
+  "language": "en",
+  "language_name": "English"
+}

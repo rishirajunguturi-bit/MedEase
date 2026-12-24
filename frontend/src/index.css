@@ -12,6 +12,15 @@
     background-color: #ffffff;
     color: #0f172a;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #0f766e;
+    outline-offset: 2px;
+  }
 }
 
 .glass-card {

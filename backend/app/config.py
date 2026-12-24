@@ -12,10 +12,10 @@ class Settings(BaseSettings):
     MAX_FILE_SIZE_MB: int = 10
     OCR_LANGUAGES: str = "en"
 
-    # Phase 3.1: Chunking & Embedding settings
+    # Stage B: Section-aware Chunking & Embedding settings
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
-    DEFAULT_CHUNK_SIZE: int = 500
-    DEFAULT_CHUNK_OVERLAP: int = 100
+    DEFAULT_CHUNK_SIZE: int = 800
+    DEFAULT_CHUNK_OVERLAP: int = 150
 
     # Phase 3.2: FAISS Vector Store & Retrieval settings
     DEFAULT_TOP_K: int = 5

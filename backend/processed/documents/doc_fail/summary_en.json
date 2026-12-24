@@ -1,0 +1,26 @@
+{
+  "document_id": "doc_fail",
+  "summary_status": "unavailable",
+  "medicine_name": "RealBrand-50",
+  "summary": "RealBrand-50 was identified from your uploaded document, but sufficient verified information about its uses was not found in the uploaded text or external medical sources.",
+  "detailed_information": null,
+  "quick_info": {
+    "brand_name": "RealBrand-50",
+    "active_ingredient": "SampleIngredient",
+    "strength": "50 mg",
+    "dosage_form": "Not available in the provided information",
+    "manufacturer": "Not available in the provided information",
+    "medicine_category": "Not available in the provided information"
+  },
+  "medicine_identification": {
+    "brand_name": "RealBrand-50",
+    "active_ingredient": "SampleIngredient",
+    "strength": "50 mg",
+    "identification_status": "identified",
+    "needs_confirmation": false
+  },
+  "source_origin": "none",
+  "sources": [],
+  "language": "en",
+  "language_name": "English"
+}

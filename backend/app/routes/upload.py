@@ -1,12 +1,15 @@
+import shutil
 import uuid
 from datetime import datetime, timezone
+from typing import Optional
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Query, UploadFile, status
 
 from app.config import settings
 from app.database.mongodb import db_manager
 from app.models.document import DocumentListResponse, DocumentMetadata
 from app.services.document_service import document_service
+from app.services.job_manager import job_manager
 from app.utils.file_validator import validate_upload_file
 
 router = APIRouter(prefix="/api", tags=["Upload"])
@@ -14,12 +17,15 @@ router = APIRouter(prefix="/api", tags=["Upload"])
 
 @router.post("/upload")
 async def upload_leaflet(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     user_id: str = Form(default="default_user"),
+    sync: bool = Form(default=False),
 ):
     """
     Upload a medicine leaflet (PDF, JPG, JPEG, PNG), validate content and size (<= 10 MB),
-    extract text, chunk, embed, index in FAISS, and persist metadata to MongoDB.
+    store it, and process in the background (returning document_id + processing_id immediately)
+    unless sync=true is explicitly requested.
     """
     sanitized_name, ext, content = await validate_upload_file(file)
 
@@ -27,6 +33,26 @@ async def upload_leaflet(
     stored_filename = f"{document_id}_{sanitized_name}"
     stored_path = settings.UPLOAD_DIR / stored_filename
     stored_path.write_bytes(content)
+
+    if not sync:
+        job = job_manager.create_job(
+            document_id=document_id,
+            file_path=stored_path,
+            file_ext=ext,
+            filename=sanitized_name,
+            user_id=user_id,
+            file_size_bytes=len(content),
+        )
+        background_tasks.add_task(job_manager.run_job, job["processing_id"])
+        return {
+            "success": True,
+            "document_id": document_id,
+            "processing_id": job["processing_id"],
+            "filename": sanitized_name,
+            "file_type": ext,
+            "status": job["status"],
+            "message": "Document uploaded. Processing started in the background.",
+        }
 
     try:
         result = document_service.process_document(
@@ -59,12 +85,39 @@ async def upload_leaflet(
         result["stored_in_db"] = db_manager.connected
         return result
     except HTTPException:
+        stored_path.unlink(missing_ok=True)
         raise
     except Exception as exc:
+        stored_path.unlink(missing_ok=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to process medicine leaflet: {exc}",
+            detail="Failed to process medicine leaflet. Please try again.",
         ) from exc
+
+
+@router.get("/jobs/{job_id}")
+async def get_processing_job(job_id: str):
+    """Poll the status and timings of a background document-processing job."""
+    job = job_manager.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Processing job not found.")
+    return job
+
+
+@router.post("/jobs/{job_id}/retry")
+async def retry_processing_job(job_id: str, background_tasks: BackgroundTasks):
+    """Retry a failed background document-processing job."""
+    job = job_manager.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Processing job not found.")
+    background_tasks.add_task(job_manager.run_job, job_id)
+    return {
+        "success": True,
+        "processing_id": job_id,
+        "document_id": job["document_id"],
+        "status": "UPLOADED",
+        "message": "Processing job re-queued.",
+    }
 
 
 @router.get("/documents", response_model=DocumentListResponse)
@@ -72,3 +125,46 @@ async def list_documents(user_id: str = "default_user"):
     """List uploaded medicine leaflets stored in MongoDB."""
     documents = await db_manager.list_documents(user_id=user_id)
     return DocumentListResponse(documents=documents)
+
+
+@router.delete("/documents/{document_id}")
+async def delete_document(
+    document_id: str,
+    user_id: Optional[str] = Query(default=None, description="Anonymous session/visitor ID."),
+):
+    """Delete an uploaded document, its processed chunks/embeddings, FAISS index, and chat history."""
+    doc_id = document_id.strip()
+    if not doc_id or "/" in doc_id or "\\" in doc_id or ".." in doc_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid document_id.")
+
+    # Verify ownership when document is scoped to an anonymous visitor ID
+    existing_doc = await db_manager.get_document(doc_id)
+    if existing_doc and existing_doc.user_id and existing_doc.user_id != "default_user":
+        if not user_id or user_id.strip() != existing_doc.user_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not have permission to delete this document.",
+            )
+
+    # Delete uploaded raw file(s)
+    for path in settings.UPLOAD_DIR.glob(f"{doc_id}_*"):
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    # Delete processed chunks/embeddings and FAISS index directories
+    for base_dir in (settings.PROCESSED_DIR / "documents" / doc_id, settings.VECTORSTORE_DIR / "documents" / doc_id):
+        if base_dir.exists() and base_dir.is_dir():
+            shutil.rmtree(base_dir, ignore_errors=True)
+
+    deleted_docs = await db_manager.delete_document(document_id=doc_id, user_id=user_id)
+    deleted_msgs = await db_manager.clear_chat_history(document_id=doc_id)
+
+    return {
+        "success": True,
+        "document_id": doc_id,
+        "deleted_documents": deleted_docs,
+        "deleted_messages": deleted_msgs,
+        "message": "Document, vector index, and associated conversation history deleted.",
+    }

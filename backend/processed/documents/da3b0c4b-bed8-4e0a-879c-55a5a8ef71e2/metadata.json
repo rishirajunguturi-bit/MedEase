@@ -1,0 +1,84 @@
+{
+  "document_id": "da3b0c4b-bed8-4e0a-879c-55a5a8ef71e2",
+  "filename": "stage_b_leaflet.pdf",
+  "total_pages": 1,
+  "total_chunks": 6,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "brand_name": null,
+    "medicine_name": null,
+    "active_ingredient": null,
+    "combination_ingredients": [],
+    "strength": null,
+    "dosage_form": null,
+    "manufacturer": null,
+    "packaging_details": null,
+    "missing_fields": [
+      "brand_name",
+      "active_ingredient",
+      "strength",
+      "dosage_form",
+      "manufacturer"
+    ],
+    "identification_status": "unidentified",
+    "needs_confirmation": true,
+    "confirmation_prompt": "Please confirm the exact brand name, active ingredient, and strength from your packaging."
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "section_name": "1. Uses",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "1. Uses\nUsed for relief of mild headache and fever.",
+      "text": "1. Uses\nUsed for relief of mild headache and fever."
+    },
+    {
+      "chunk_id": "chunk_002",
+      "page_number": 1,
+      "section_name": "2. Warnings and Special Precautions",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "2. Warnings and Special Precautions",
+      "text": "2. Warnings and Special Precautions"
+    },
+    {
+      "chunk_id": "chunk_003",
+      "page_number": 1,
+      "section_name": "Do not take if you have severe liver disease. Avoid alcohol.",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "Do not take if you have severe liver disease. Avoid alcohol.",
+      "text": "Do not take if you have severe liver disease. Avoid alcohol."
+    },
+    {
+      "chunk_id": "chunk_004",
+      "page_number": 1,
+      "section_name": "3. Possible Side Effects",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "3. Possible Side Effects\nMay cause nausea or mild dizziness.",
+      "text": "3. Possible Side Effects\nMay cause nausea or mild dizziness."
+    },
+    {
+      "chunk_id": "chunk_005",
+      "page_number": 1,
+      "section_name": "4. Drug Interactions",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "4. Drug Interactions\nConsult your doctor if taking warfarin.",
+      "text": "4. Drug Interactions\nConsult your doctor if taking warfarin."
+    },
+    {
+      "chunk_id": "chunk_006",
+      "page_number": 1,
+      "section_name": "5. Storage",
+      "source_type": "PDF_TEXT",
+      "extraction_method": "PDF_TEXT",
+      "original_text": "5. Storage\nStore below 25 degrees Celsius in a dry place.",
+      "text": "5. Storage\nStore below 25 degrees Celsius in a dry place."
+    }
+  ]
+}

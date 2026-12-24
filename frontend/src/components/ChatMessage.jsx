@@ -1,16 +1,69 @@
 import { useState } from 'react';
-import { AlertTriangle, Bot, Globe, Languages, Sparkles, User } from 'lucide-react';
+import {
+  AlertTriangle,
+  BookOpen,
+  Bot,
+  Globe,
+  Languages,
+  Sparkles,
+  User,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { translateText } from '../services/api';
 import { LANGUAGE_OPTIONS, useLanguage } from '../utils/i18n';
 import SourceCitation from './SourceCitation';
 import WarningCard from './WarningCard';
 
-export default function ChatMessage({ message }) {
+function renderInlineBold(text) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) =>
+    part.startsWith('**') && part.endsWith('**') ? (
+      <strong key={idx} className="font-semibold text-slate-900">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      part
+    )
+  );
+}
+
+function FormattedAnswer({ content }) {
+  if (!content) return null;
+  const lines = content.split('\n');
+  return (
+    <div className="space-y-1.5 text-sm leading-relaxed text-slate-700">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} className="h-1" />;
+        if (line.startsWith('### ') || line.startsWith('## ')) {
+          return (
+            <h4 key={idx} className="font-display text-sm font-bold text-slate-900 pt-1">
+              {line.replace(/^#{2,3}\s+/, '')}
+            </h4>
+          );
+        }
+        if (line.startsWith('- ') || line.startsWith('* ')) {
+          return (
+            <div key={idx} className="flex items-start gap-2 pl-2">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
+              <span>{renderInlineBold(line.slice(2))}</span>
+            </div>
+          );
+        }
+        return <p key={idx}>{renderInlineBold(line)}</p>;
+      })}
+    </div>
+  );
+}
+
+export default function ChatMessage({ message, isLatest = false, onFollowUpClick, isSending = false }) {
   const { language: activeLangCode, t } = useLanguage();
   const [overrideText, setOverrideText] = useState(null);
   const [overrideLangCode, setOverrideLangCode] = useState(null);
   const [translating, setTranslating] = useState(false);
   const [translateError, setTranslateError] = useState('');
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   const isUser = message.role === 'user';
 
@@ -40,6 +93,25 @@ export default function ChatMessage({ message }) {
     activeLangCode &&
     displayedLangCode !== activeLangCode;
 
+  const speechSupported = typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+  const handleToggleSpeech = () => {
+    if (!speechSupported || !displayedContent) return;
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(displayedContent.replace(/\*\*/g, ''));
+    const langMap = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN', ta: 'ta-IN', kn: 'kn-IN' };
+    utterance.lang = langMap[displayedLangCode] || 'en-US';
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+    setIsSpeaking(true);
+    window.speechSynthesis.speak(utterance);
+  };
+
   const handleTranslateMessage = async () => {
     setTranslating(true);
     setTranslateError('');
@@ -57,18 +129,16 @@ export default function ChatMessage({ message }) {
         setOverrideLangCode(res.target_language);
       }
     } catch (err) {
-      setTranslateError(
-        err.message || 'Translation failed; keeping original answer.'
-      );
+      setTranslateError(err.message || 'Translation failed; keeping original answer.');
     } finally {
       setTranslating(false);
     }
   };
 
-  const infoSources = Array.isArray(message.informationSources)
-    ? message.informationSources
-    : [];
+  const infoSources = Array.isArray(message.informationSources) ? message.informationSources : [];
   const legacySources = Array.isArray(message.sources) ? message.sources : [];
+  const medicalTerms = Array.isArray(message.medicalTerms) ? message.medicalTerms : [];
+  const followUps = Array.isArray(message.followUpQuestions) ? message.followUpQuestions : [];
   const isExternal = message.sourceOrigin === 'external_medical_info';
 
   return (
@@ -92,16 +162,39 @@ export default function ChatMessage({ message }) {
               )}
               {message.isSample
                 ? 'Sample Demonstration Response'
+                : message.answerStatus === 'safety_blocked'
+                ? 'Medical Safety Guidance'
                 : isExternal
-                ? 'External Medical Information (Not from Uploaded File)'
+                ? 'AI-generated explanation • External Medicine Source'
                 : message.answerStatus === 'needs_confirmation'
                 ? 'Medicine Confirmation Required'
                 : message.answerStatus === 'insufficient_context'
                 ? t('noInformationFound')
-                : t('retrievedInformation')}
+                : `AI-generated explanation • ${t('retrievedInformation')}`}
             </span>
 
             <div className="flex items-center gap-2">
+              {speechSupported && displayedContent && (
+                <button
+                  type="button"
+                  onClick={handleToggleSpeech}
+                  title={isSpeaking ? 'Stop reading' : 'Read answer aloud'}
+                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  {isSpeaking ? (
+                    <>
+                      <VolumeX className="h-3 w-3 text-rose-600" />
+                      Stop
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-3 w-3 text-teal-700" />
+                      Listen
+                    </>
+                  )}
+                </button>
+              )}
+
               {canTranslate && (
                 <button
                   type="button"
@@ -115,6 +208,7 @@ export default function ChatMessage({ message }) {
                     : `${t('translateTo')} ${activeOption?.label || activeLangCode}`}
                 </button>
               )}
+
               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                 {displayedOption?.label || message.language || 'English'}
               </span>
@@ -128,10 +222,10 @@ export default function ChatMessage({ message }) {
             </div>
           )}
 
-          {displayedContent && (
-            <div className="text-sm leading-relaxed text-slate-700 whitespace-pre-line">
-              {displayedContent}
-            </div>
+          <FormattedAnswer content={displayedContent} />
+
+          {message.safetyNotice && (
+            <WarningCard category="Critical Warning" message={message.safetyNotice} />
           )}
 
           {message.warning && (
@@ -142,7 +236,25 @@ export default function ChatMessage({ message }) {
             />
           )}
 
-          {/* Phase 4.1 + 5: Hybrid Sources (preserved in original language/URLs) */}
+          {/* Task 4: Medical Terminology Explained */}
+          {medicalTerms.length > 0 && (
+            <div className="rounded-xl border border-teal-100 bg-teal-50/50 p-3 space-y-2">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-800">
+                <BookOpen className="h-3.5 w-3.5" />
+                Medical Terms Explained
+              </p>
+              <div className="grid gap-1.5">
+                {medicalTerms.map((item, idx) => (
+                  <div key={idx} className="text-xs text-slate-700">
+                    <span className="font-semibold text-teal-900">{item.term}:</span>{' '}
+                    {item.simple_explanation}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Source Citations */}
           {infoSources.length > 0 && (
             <div className="space-y-2 pt-1">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
@@ -153,11 +265,13 @@ export default function ChatMessage({ message }) {
                   key={`${src.source_type}-${idx}`}
                   sourceType={src.source_type}
                   source={src.source_title}
+                  section={src.section_name}
                   page={src.page_number}
                   extractionMethod={src.extraction_method}
                   excerpt={src.text}
                   organization={src.organization}
                   url={src.url}
+                  sourceCategory={src.source_category}
                   retrievalDate={src.retrieval_date}
                 />
               ))}
@@ -190,6 +304,28 @@ export default function ChatMessage({ message }) {
               page={message.citation.page}
               excerpt={message.citation.excerpt}
             />
+          )}
+
+          {/* Task 2: Suggested Follow-Up Questions */}
+          {isLatest && followUps.length > 0 && onFollowUpClick && (
+            <div className="border-t border-slate-100 pt-3 space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                Suggested Follow-Up Questions
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {followUps.map((q, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    disabled={isSending}
+                    onClick={() => onFollowUpClick(q)}
+                    className="rounded-full border border-teal-200 bg-teal-50/70 px-3 py-1 text-xs font-medium text-teal-800 transition hover:bg-teal-100 disabled:opacity-50"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>

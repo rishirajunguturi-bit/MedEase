@@ -1,5 +1,7 @@
+import hashlib
 import logging
-from typing import List, Union
+import threading
+from typing import Dict, List, Union
 
 import numpy as np
 from sentence_transformers import SentenceTransformer
@@ -20,13 +22,21 @@ class EmbeddingService:
     def __init__(self, model_name: str | None = None):
         self.model_name = model_name or settings.EMBEDDING_MODEL
         self._model: SentenceTransformer | None = None
+        self._hash_cache: Dict[str, np.ndarray] = {}
+        self._lock = threading.Lock()
+
+    def warmup(self) -> None:
+        """Initialize the SentenceTransformer model once during backend startup."""
+        _ = self.model
 
     @property
     def model(self) -> SentenceTransformer:
         """Lazy singleton initialization so the model is loaded only once."""
         if self._model is None:
-            logger.info("Loading SentenceTransformer model on CPU: %s", self.model_name)
-            self._model = SentenceTransformer(self.model_name, device="cpu")
+            with self._lock:
+                if self._model is None:
+                    logger.info("Loading SentenceTransformer model on CPU: %s", self.model_name)
+                    self._model = SentenceTransformer(self.model_name, device="cpu")
         return self._model
 
     @property
@@ -53,6 +63,10 @@ class EmbeddingService:
         if not texts:
             return np.empty((0, EXPECTED_EMBEDDING_DIM), dtype=np.float32)
 
+        content_key = hashlib.sha256("\n|||\n".join(texts).encode("utf-8")).hexdigest()
+        if content_key in self._hash_cache:
+            return self._hash_cache[content_key]
+
         vectors = self.model.encode(
             texts,
             batch_size=batch_size,
@@ -66,6 +80,8 @@ class EmbeddingService:
             raise RuntimeError(
                 f"Unexpected embedding shape {arr.shape}; expected (*, {EXPECTED_EMBEDDING_DIM})."
             )
+        if len(self._hash_cache) < 64:
+            self._hash_cache[content_key] = arr
         return arr
 
 
