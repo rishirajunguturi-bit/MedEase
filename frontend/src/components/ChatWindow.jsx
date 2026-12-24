@@ -36,6 +36,8 @@ export default function ChatWindow({
   onSendMessage,
   isSending,
   errorMessage = '',
+  errorAction = null,
+  resetSignal = 0,
   containerClassName = 'h-full min-h-[420px]',
 }) {
   const { t } = useLanguage();
@@ -66,6 +68,15 @@ export default function ChatWindow({
     typeof navigator !== 'undefined' &&
     Boolean(navigator.mediaDevices?.getUserMedia) &&
     typeof window.MediaRecorder !== 'undefined';
+
+  useEffect(() => {
+    if (resetSignal === 0) return;
+    setInputValue('');
+    baseInputRef.current = '';
+    setValidationError('');
+    setMicError('');
+    setInterimText('');
+  }, [resetSignal]);
 
   useEffect(() => {
     const el = scrollContainerRef.current;
@@ -397,6 +408,18 @@ export default function ChatWindow({
         data-lenis-prevent
         className="flex-1 min-h-0 overflow-y-auto overscroll-contain bg-linen/60 p-4 space-y-3.5"
       >
+        {messages.length === 0 && !isSending && !errorMessage && (
+          <div className="flex h-full flex-col items-center justify-center px-6 py-10 text-center">
+            <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-forest-container text-forest">
+              <FileText className="h-5 w-5" />
+            </div>
+            <p className="text-sm font-semibold text-ink">Start a conversation</p>
+            <p className="mt-1 max-w-sm text-xs text-ink-subtle">
+              Ask a question about <span className="font-medium text-ink-secondary">{documentName}</span> or choose a topic from the sidebar.
+            </p>
+          </div>
+        )}
+
         {messages.map((msg, idx) => (
           <ChatMessage
             key={msg.id}
@@ -416,7 +439,10 @@ export default function ChatWindow({
         {errorMessage && (
           <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-container px-4 py-3 text-sm text-danger-ink">
             <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-danger" />
-            <span>{errorMessage}</span>
+            <div className="min-w-0">
+              <p>{errorMessage}</p>
+              {errorAction}
+            </div>
           </div>
         )}
       </div>
