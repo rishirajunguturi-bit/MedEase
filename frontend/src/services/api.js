@@ -332,4 +332,25 @@ export async function followUpSymptoms({ sessionId, reply, language = 'en' }) {
   }
 }
 
+/**
+ * Transcribe recorded audio via POST /api/transcribe (Gemini fallback for Web Speech API).
+ */
+export async function transcribeAudio({ audioBlob, language = 'en' }) {
+  try {
+    const formData = new FormData();
+    const mimeType = audioBlob?.type || 'audio/webm';
+    const ext = mimeType.includes('mp4') ? 'm4a' : mimeType.includes('ogg') ? 'ogg' : 'webm';
+    formData.append('audio', audioBlob, `recording.${ext}`);
+    formData.append('language', language);
+
+    const { data } = await apiClient.post('/api/transcribe', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 45000,
+    });
+    return data;
+  } catch (error) {
+    throw new Error(extractApiError(error, 'Could not transcribe voice input.'));
+  }
+}
+
 export default apiClient;

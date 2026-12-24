@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database.mongodb import db_manager
-from app.routes import ask, compare, health, history, identify, medicine, search, symptoms, translate, upload
+from app.routes import ask, compare, health, history, identify, medicine, search, symptoms, transcribe, translate, upload
 from app.services.embedding_service import embedding_service
 from app.services.ocr_service import ocr_service
 
@@ -69,6 +69,7 @@ app.include_router(history.router)
 app.include_router(compare.router)
 app.include_router(medicine.router)
 app.include_router(symptoms.router)
+app.include_router(transcribe.router)
 
 
 @app.get("/", tags=["Root"])

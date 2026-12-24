@@ -3,13 +3,13 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   CheckCircle2,
-  ChevronDown,
-  ChevronUp,
   Edit3,
   FileText,
   ListChecks,
+  MessageSquare,
   Pill,
   PlusCircle,
+  ShieldAlert,
   Trash2,
 } from 'lucide-react';
 import ChatWindow from '../components/ChatWindow';
@@ -94,7 +94,7 @@ export default function ChatPage() {
   const [warningsData, setWarningsData] = useState(null);
   const [warningsLoading, setWarningsLoading] = useState(false);
   const [warningsError, setWarningsError] = useState('');
-  const [showExtractedText, setShowExtractedText] = useState(false);
+  const [activeTab, setActiveTab] = useState('chat'); // 'chat' | 'overview' | 'warnings' | 'source'
 
   const availableSections = [
     { label: t('uses'), question: 'What is this medicine used for?' },
@@ -338,16 +338,37 @@ export default function ChatPage() {
     }
   };
 
+  const warningCount = (() => {
+    const raw = warningsData?.warnings || [];
+    const seen = new Set();
+    for (const w of raw) {
+      const key = `${(w.category || '').trim().toLowerCase()}::${(w.simplified_explanation || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, ' ')}`;
+      seen.add(key);
+    }
+    return seen.size;
+  })();
+
+  const handleQuickSectionClick = (question) => {
+    setActiveTab('chat');
+    handleSendMessage(question);
+  };
+
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-linen">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="grid gap-6 lg:grid-cols-12">
-          {/* Left Sidebar */}
-          <aside className="lg:col-span-4 xl:col-span-3 space-y-5">
+    <div className="bg-linen lg:h-screen lg:overflow-hidden flex flex-col">
+      <div className="mx-auto w-full max-w-7xl flex-1 min-h-0 px-4 py-3 sm:px-6 lg:px-6 lg:py-3.5">
+        <div className="grid gap-3.5 lg:grid-cols-12 h-full min-h-0">
+          {/* Left Compact Sidebar */}
+          <aside
+            data-lenis-prevent
+            className="lg:col-span-4 xl:col-span-3 flex flex-col gap-3 min-h-0 lg:overflow-y-auto lg:overscroll-contain lg:pr-1"
+          >
             {/* Uploaded Medicine Document Card */}
-            <div className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm space-y-3">
+            <div className="rounded-xl border border-sand-border bg-surface p-3.5 shadow-sm space-y-2.5 shrink-0">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                   {t('medicineInformation')}
                 </span>
                 <Link
@@ -358,13 +379,13 @@ export default function ChatPage() {
                 </Link>
               </div>
 
-              <div className="flex items-center gap-3 rounded-lg border border-sand-border bg-subtle/60 p-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-forest-container text-forest">
+              <div className="flex items-center gap-2.5 rounded-lg border border-sand-border bg-subtle/60 p-2.5">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-forest-container text-forest">
                   <FileText className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-ink">{documentName}</p>
-                  <p className="text-xs text-ink-subtle">
+                  <p className="truncate text-xs font-semibold text-ink">{documentName}</p>
+                  <p className="text-[11px] text-ink-subtle">
                     {extractedPages.length > 0
                       ? `${extractedPages.length} extracted page(s)`
                       : 'Sample Demo Document'}
@@ -376,7 +397,7 @@ export default function ChatPage() {
                 <button
                   type="button"
                   onClick={handleNewConversation}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-forest bg-surface px-2.5 py-2 text-xs font-semibold text-forest transition hover:bg-forest-container"
+                  className="flex items-center justify-center gap-1 rounded-lg border border-forest bg-surface px-2 py-1.5 text-[11px] font-semibold text-forest transition hover:bg-forest-container"
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                   {t('newConversation')}
@@ -384,7 +405,7 @@ export default function ChatPage() {
                 <button
                   type="button"
                   onClick={handleClearConversation}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-sand-border bg-surface px-2.5 py-2 text-xs font-semibold text-ink-secondary transition hover:border-danger/30 hover:bg-danger-container hover:text-danger"
+                  className="flex items-center justify-center gap-1 rounded-lg border border-sand-border bg-surface px-2 py-1.5 text-[11px] font-semibold text-ink-secondary transition hover:border-danger/30 hover:bg-danger-container hover:text-danger"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Clear
@@ -394,16 +415,16 @@ export default function ChatPage() {
 
             {/* MEDICINE IDENTIFIED Card */}
             {medInfo && (
-              <div className="rounded-xl border border-verified-border bg-surface p-5 shadow-sm space-y-3">
+              <div className="rounded-xl border border-verified-border bg-surface p-3.5 shadow-sm space-y-2.5 shrink-0">
                 <div className="flex items-center justify-between">
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest-ink">
-                    <Pill className="h-4 w-4 text-forest" />
+                  <h3 className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-forest-ink">
+                    <Pill className="h-3.5 w-3.5 text-forest" />
                     {t('medicineIdentified')}
                   </h3>
                   <button
                     type="button"
                     onClick={() => setIsEditingMed((prev) => !prev)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-forest hover:underline"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-forest hover:underline"
                   >
                     <Edit3 className="h-3 w-3" />
                     {isEditingMed ? t('cancel') : t('confirmEdit')}
@@ -411,19 +432,19 @@ export default function ChatPage() {
                 </div>
 
                 {!isEditingMed ? (
-                  <div className="space-y-1.5 text-xs text-ink-secondary">
+                  <div className="space-y-1 text-[11px] leading-snug text-ink-secondary">
                     <p>
-                      <span className="font-semibold text-ink">Brand Name:</span>{' '}
+                      <span className="font-semibold text-ink">Brand:</span>{' '}
                       {medInfo.brand_name || medInfo.medicine_name || 'Not identified'}
                     </p>
                     <p>
-                      <span className="font-semibold text-ink">Active Ingredient:</span>{' '}
+                      <span className="font-semibold text-ink">Active:</span>{' '}
                       {medInfo.active_ingredient || 'Not identified'}
                     </p>
                     {Array.isArray(medInfo.combination_ingredients) &&
                       medInfo.combination_ingredients.length > 1 && (
                         <p>
-                          <span className="font-semibold text-ink">Combination:</span>{' '}
+                          <span className="font-semibold text-ink">Combo:</span>{' '}
                           {medInfo.combination_ingredients.join(' + ')}
                         </p>
                       )}
@@ -432,34 +453,34 @@ export default function ChatPage() {
                       {medInfo.strength || 'Not specified'}
                     </p>
                     <p>
-                      <span className="font-semibold text-ink">Dosage Form:</span>{' '}
+                      <span className="font-semibold text-ink">Form:</span>{' '}
                       {medInfo.dosage_form || 'Not specified'}
                     </p>
                     <p>
-                      <span className="font-semibold text-ink">Manufacturer:</span>{' '}
+                      <span className="font-semibold text-ink">Mfr:</span>{' '}
                       {medInfo.manufacturer || 'Not specified'}
                     </p>
 
                     {medInfo.needs_confirmation ? (
-                      <div className="mt-2 rounded-lg border border-caution/30 bg-caution-container p-2.5 text-[11px] text-caution-ink space-y-1.5">
+                      <div className="mt-1.5 rounded-lg border border-caution/30 bg-caution-container p-2 text-[11px] text-caution-ink space-y-1.5">
                         <p>{medInfo.confirmation_prompt || 'Please confirm the medicine name.'}</p>
                         <button
                           type="button"
                           onClick={() => setIsEditingMed(true)}
                           className="rounded-md bg-caution px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
                         >
-                          Confirm Medicine Details
+                          Confirm Details
                         </button>
                       </div>
                     ) : (
-                      <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-verified pt-1">
+                      <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-verified pt-0.5">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {t('confirmed')}
                       </div>
                     )}
                   </div>
                 ) : (
-                  <form onSubmit={handleConfirmMedicine} className="space-y-2 text-xs">
+                  <form onSubmit={handleConfirmMedicine} className="space-y-1.5 text-xs">
                     <input
                       type="text"
                       placeholder="Brand Name (e.g. Pacimol-500)"
@@ -509,19 +530,19 @@ export default function ChatPage() {
             )}
 
             {/* Available Information Sections */}
-            <div className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm space-y-3">
-              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-subtle">
-                <ListChecks className="h-4 w-4 text-forest" />
+            <div className="rounded-xl border border-sand-border bg-surface p-3.5 shadow-sm space-y-2 shrink-0">
+              <h3 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
+                <ListChecks className="h-3.5 w-3.5 text-forest" />
                 {t('availableSections')}
               </h3>
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 {availableSections.map((section) => (
                   <button
                     key={section.question}
                     type="button"
                     disabled={isSending}
-                    onClick={() => handleSendMessage(section.question)}
-                    className="w-full rounded-lg bg-subtle/60 px-3 py-2 text-left text-xs font-medium text-ink-secondary border border-sand-border/70 transition hover:border-forest hover:bg-forest-container/60 hover:text-forest-ink disabled:opacity-50 disabled:cursor-not-allowed"
+                    onClick={() => handleQuickSectionClick(section.question)}
+                    className="w-full rounded-lg bg-subtle/60 px-2.5 py-1.5 text-left text-[11px] font-medium text-ink-secondary border border-sand-border/70 transition hover:border-forest hover:bg-forest-container/60 hover:text-forest-ink disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {section.label}
                   </button>
@@ -530,84 +551,168 @@ export default function ChatPage() {
             </div>
           </aside>
 
-          {/* Main Section: Extracted Document Preview + Chat */}
-          <div className="lg:col-span-8 xl:col-span-9 space-y-6">
-            {extractedPages.length > 0 && (
-              <div className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm space-y-3">
+          {/* Main Section: Single-Viewport Tabbed Workspace (Chat Default!) */}
+          <div className="lg:col-span-8 xl:col-span-9 flex flex-col gap-2.5 min-h-0 h-full">
+            {/* Compact Tab Bar */}
+            {(activeDocId || extractedPages.length > 0) && (
+              <div
+                role="tablist"
+                aria-label="Workspace views"
+                className="flex shrink-0 flex-wrap items-center gap-1.5 rounded-xl border border-sand-border bg-surface p-1.5 shadow-sm"
+              >
                 <button
                   type="button"
-                  onClick={() => setShowExtractedText((prev) => !prev)}
-                  className="w-full flex items-center justify-between text-left"
+                  role="tab"
+                  aria-selected={activeTab === 'chat'}
+                  onClick={() => setActiveTab('chat')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    activeTab === 'chat'
+                      ? 'bg-forest text-white shadow-sm'
+                      : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                  }`}
                 >
-                  <span className="flex items-center gap-2 font-display text-sm font-bold text-ink">
-                    <BookOpen className="h-4 w-4 text-forest" aria-hidden="true" />
-                    Uploaded Document Details ({extractedPages.length} {t('pageNumber')})
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest">
-                    {showExtractedText ? (
-                      <>
-                        Hide <ChevronUp className="h-4 w-4" aria-hidden="true" />
-                      </>
-                    ) : (
-                      <>
-                        Expand <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                      </>
-                    )}
-                  </span>
+                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                  Chat
                 </button>
-                {showExtractedText && (
-                  <div className="space-y-3 max-h-60 overflow-y-auto pr-1 border-t border-sand-border/70 pt-3">
-                    {extractedPages.map((p) => (
-                      <div
-                        key={p.page}
-                        className="rounded-lg border border-sand-border bg-subtle/60 p-3 space-y-1"
+
+                {activeDocId && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'overview'}
+                    onClick={() => setActiveTab('overview')}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      activeTab === 'overview'
+                        ? 'bg-forest text-white shadow-sm'
+                        : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                    }`}
+                  >
+                    <Pill className="h-3.5 w-3.5" aria-hidden="true" />
+                    Overview
+                  </button>
+                )}
+
+                {activeDocId && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'warnings'}
+                    onClick={() => setActiveTab('warnings')}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      activeTab === 'warnings'
+                        ? 'bg-forest text-white shadow-sm'
+                        : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                    }`}
+                  >
+                    <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
+                    Precautions
+                    {warningCount > 0 && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                          activeTab === 'warnings'
+                            ? 'bg-white/20 text-white'
+                            : 'bg-caution-container text-caution-ink'
+                        }`}
                       >
-                        <div className="flex items-center justify-between text-xs font-semibold text-ink">
-                          <span>
-                            {t('pageNumber')} {p.page}
-                          </span>
-                          <span className="rounded bg-info-container px-2 py-0.5 text-info-ink border border-info-border">
-                            {p.method}
-                          </span>
-                        </div>
-                        <p className="text-xs leading-relaxed text-ink-secondary whitespace-pre-line">
-                          {p.text}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
+                        {warningCount}
+                      </span>
+                    )}
+                  </button>
+                )}
+
+                {extractedPages.length > 0 && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'source'}
+                    onClick={() => setActiveTab('source')}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      activeTab === 'source'
+                        ? 'bg-forest text-white shadow-sm'
+                        : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                    }`}
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                    Source Text ({extractedPages.length})
+                  </button>
                 )}
               </div>
             )}
 
-            {activeDocId && (
-              <MedicineOverviewCard
-                summaryData={summaryData}
-                loading={summaryLoading}
-                error={summaryError}
-                onRetry={() => loadMedicineIntelligence(activeDocId, language)}
-                onRequestConfirm={() => setIsEditingMed(true)}
-              />
-            )}
+            {/* Active Panel (fills remaining viewport cleanly) */}
+            <div className="flex-1 min-h-0">
+              {activeTab === 'chat' && (
+                <ChatWindow
+                  documentName={documentName}
+                  messages={messages}
+                  language={language}
+                  onLanguageChange={setLanguage}
+                  onSendMessage={handleSendMessage}
+                  isSending={isSending}
+                  errorMessage={errorMessage}
+                  containerClassName="h-full min-h-[460px] lg:min-h-0"
+                />
+              )}
 
-            {activeDocId && (
-              <PrecautionHighlights
-                warningsData={warningsData}
-                loading={warningsLoading}
-                error={warningsError}
-                onRetry={() => loadMedicineIntelligence(activeDocId, language)}
-              />
-            )}
+              {activeTab === 'overview' && activeDocId && (
+                <div
+                  data-lenis-prevent
+                  className="h-full overflow-y-auto overscroll-contain pr-1 space-y-4"
+                >
+                  <MedicineOverviewCard
+                    summaryData={summaryData}
+                    loading={summaryLoading}
+                    error={summaryError}
+                    onRetry={() => loadMedicineIntelligence(activeDocId, language)}
+                    onRequestConfirm={() => setIsEditingMed(true)}
+                  />
+                </div>
+              )}
 
-            <ChatWindow
-              documentName={documentName}
-              messages={messages}
-              language={language}
-              onLanguageChange={setLanguage}
-              onSendMessage={handleSendMessage}
-              isSending={isSending}
-              errorMessage={errorMessage}
-            />
+              {activeTab === 'warnings' && activeDocId && (
+                <div
+                  data-lenis-prevent
+                  className="h-full overflow-y-auto overscroll-contain pr-1 space-y-4"
+                >
+                  <PrecautionHighlights
+                    warningsData={warningsData}
+                    loading={warningsLoading}
+                    error={warningsError}
+                    onRetry={() => loadMedicineIntelligence(activeDocId, language)}
+                  />
+                </div>
+              )}
+
+              {activeTab === 'source' && extractedPages.length > 0 && (
+                <div
+                  data-lenis-prevent
+                  className="h-full overflow-y-auto overscroll-contain rounded-xl border border-sand-border bg-surface p-4 shadow-sm space-y-3"
+                >
+                  <h2 className="flex items-center gap-2 font-display text-sm font-bold text-ink border-b border-sand-border/70 pb-2.5">
+                    <BookOpen className="h-4 w-4 text-forest" aria-hidden="true" />
+                    Uploaded Document Details ({extractedPages.length} {t('pageNumber')})
+                  </h2>
+                  {extractedPages.map((p) => (
+                    <div
+                      key={p.page}
+                      className="rounded-lg border border-sand-border bg-subtle/60 p-3 space-y-1"
+                    >
+                      <div className="flex items-center justify-between text-xs font-semibold text-ink">
+                        <span>
+                          {t('pageNumber')} {p.page}
+                        </span>
+                        <span className="rounded bg-info-container px-2 py-0.5 text-info-ink border border-info-border">
+                          {p.method}
+                        </span>
+                      </div>
+                      <p className="text-xs leading-relaxed text-ink-secondary whitespace-pre-line">
+                        {p.text}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>
