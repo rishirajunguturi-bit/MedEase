@@ -339,32 +339,32 @@ export default function ChatPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-slate-50/60">
+    <div className="min-h-[calc(100vh-4rem)] bg-linen">
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Left Sidebar */}
           <aside className="lg:col-span-4 xl:col-span-3 space-y-5">
             {/* Uploaded Medicine Document Card */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+            <div className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wider text-ink-subtle">
                   {t('medicineInformation')}
                 </span>
                 <Link
                   to="/dashboard"
-                  className="text-xs font-semibold text-teal-700 hover:underline"
+                  className="text-xs font-semibold text-forest hover:underline"
                 >
                   {t('change')}
                 </Link>
               </div>
 
-              <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+              <div className="flex items-center gap-3 rounded-lg border border-sand-border bg-subtle/60 p-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-forest-container text-forest">
                   <FileText className="h-4 w-4" />
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">{documentName}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="truncate text-sm font-semibold text-ink">{documentName}</p>
+                  <p className="text-xs text-ink-subtle">
                     {extractedPages.length > 0
                       ? `${extractedPages.length} extracted page(s)`
                       : 'Sample Demo Document'}
@@ -376,7 +376,7 @@ export default function ChatPage() {
                 <button
                   type="button"
                   onClick={handleNewConversation}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-teal-700 bg-white px-2.5 py-2 text-xs font-semibold text-teal-700 transition hover:bg-teal-50"
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-forest bg-surface px-2.5 py-2 text-xs font-semibold text-forest transition hover:bg-forest-container"
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                   {t('newConversation')}
@@ -384,7 +384,7 @@ export default function ChatPage() {
                 <button
                   type="button"
                   onClick={handleClearConversation}
-                  className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+                  className="flex items-center justify-center gap-1.5 rounded-lg border border-sand-border bg-surface px-2.5 py-2 text-xs font-semibold text-ink-secondary transition hover:border-danger/30 hover:bg-danger-container hover:text-danger"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Clear
@@ -394,16 +394,16 @@ export default function ChatPage() {
 
             {/* MEDICINE IDENTIFIED Card */}
             {medInfo && (
-              <div className="rounded-xl border border-teal-200 bg-white p-5 shadow-sm space-y-3">
+              <div className="rounded-xl border border-verified-border bg-surface p-5 shadow-sm space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-800">
-                    <Pill className="h-4 w-4 text-teal-700" />
+                  <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-forest-ink">
+                    <Pill className="h-4 w-4 text-forest" />
                     {t('medicineIdentified')}
                   </h3>
                   <button
                     type="button"
                     onClick={() => setIsEditingMed((prev) => !prev)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-forest hover:underline"
                   >
                     <Edit3 className="h-3 w-3" />
                     {isEditingMed ? t('cancel') : t('confirmEdit')}
@@ -411,48 +411,48 @@ export default function ChatPage() {
                 </div>
 
                 {!isEditingMed ? (
-                  <div className="space-y-1.5 text-xs text-slate-700">
+                  <div className="space-y-1.5 text-xs text-ink-secondary">
                     <p>
-                      <span className="font-semibold">Brand Name:</span>{' '}
+                      <span className="font-semibold text-ink">Brand Name:</span>{' '}
                       {medInfo.brand_name || medInfo.medicine_name || 'Not identified'}
                     </p>
                     <p>
-                      <span className="font-semibold">Active Ingredient:</span>{' '}
+                      <span className="font-semibold text-ink">Active Ingredient:</span>{' '}
                       {medInfo.active_ingredient || 'Not identified'}
                     </p>
                     {Array.isArray(medInfo.combination_ingredients) &&
                       medInfo.combination_ingredients.length > 1 && (
                         <p>
-                          <span className="font-semibold">Combination:</span>{' '}
+                          <span className="font-semibold text-ink">Combination:</span>{' '}
                           {medInfo.combination_ingredients.join(' + ')}
                         </p>
                       )}
                     <p>
-                      <span className="font-semibold">Strength:</span>{' '}
+                      <span className="font-semibold text-ink">Strength:</span>{' '}
                       {medInfo.strength || 'Not specified'}
                     </p>
                     <p>
-                      <span className="font-semibold">Dosage Form:</span>{' '}
+                      <span className="font-semibold text-ink">Dosage Form:</span>{' '}
                       {medInfo.dosage_form || 'Not specified'}
                     </p>
                     <p>
-                      <span className="font-semibold">Manufacturer:</span>{' '}
+                      <span className="font-semibold text-ink">Manufacturer:</span>{' '}
                       {medInfo.manufacturer || 'Not specified'}
                     </p>
 
                     {medInfo.needs_confirmation ? (
-                      <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900 space-y-1.5">
+                      <div className="mt-2 rounded-lg border border-caution/30 bg-caution-container p-2.5 text-[11px] text-caution-ink space-y-1.5">
                         <p>{medInfo.confirmation_prompt || 'Please confirm the medicine name.'}</p>
                         <button
                           type="button"
                           onClick={() => setIsEditingMed(true)}
-                          className="rounded-md bg-amber-700 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-800"
+                          className="rounded-md bg-caution px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
                         >
                           Confirm Medicine Details
                         </button>
                       </div>
                     ) : (
-                      <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 pt-1">
+                      <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-verified pt-1">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         {t('confirmed')}
                       </div>
@@ -467,7 +467,7 @@ export default function ChatPage() {
                       onChange={(e) =>
                         setConfirmForm((p) => ({ ...p, medicine_name: e.target.value }))
                       }
-                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-sand-border bg-subtle/50 px-2.5 py-1.5 text-xs text-ink focus:border-forest focus:bg-surface focus:outline-none"
                     />
                     <input
                       type="text"
@@ -476,7 +476,7 @@ export default function ChatPage() {
                       onChange={(e) =>
                         setConfirmForm((p) => ({ ...p, active_ingredient: e.target.value }))
                       }
-                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-sand-border bg-subtle/50 px-2.5 py-1.5 text-xs text-ink focus:border-forest focus:bg-surface focus:outline-none"
                     />
                     <input
                       type="text"
@@ -485,7 +485,7 @@ export default function ChatPage() {
                       onChange={(e) =>
                         setConfirmForm((p) => ({ ...p, strength: e.target.value }))
                       }
-                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-sand-border bg-subtle/50 px-2.5 py-1.5 text-xs text-ink focus:border-forest focus:bg-surface focus:outline-none"
                     />
                     <input
                       type="text"
@@ -494,12 +494,12 @@ export default function ChatPage() {
                       onChange={(e) =>
                         setConfirmForm((p) => ({ ...p, manufacturer: e.target.value }))
                       }
-                      className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs"
+                      className="w-full rounded-lg border border-sand-border bg-subtle/50 px-2.5 py-1.5 text-xs text-ink focus:border-forest focus:bg-surface focus:outline-none"
                     />
                     <button
                       type="submit"
                       disabled={savingConfirm}
-                      className="w-full rounded-lg bg-teal-700 py-1.5 text-xs font-semibold text-white hover:bg-teal-800 disabled:opacity-50"
+                      className="w-full rounded-lg bg-forest py-1.5 text-xs font-semibold text-white hover:bg-forest-hover disabled:opacity-50"
                     >
                       {savingConfirm ? 'Saving...' : 'Save & Confirm'}
                     </button>
@@ -509,9 +509,9 @@ export default function ChatPage() {
             )}
 
             {/* Available Information Sections */}
-            <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
-              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                <ListChecks className="h-4 w-4 text-teal-700" />
+            <div className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm space-y-3">
+              <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-ink-subtle">
+                <ListChecks className="h-4 w-4 text-forest" />
                 {t('availableSections')}
               </h3>
               <div className="space-y-1.5">
@@ -521,7 +521,7 @@ export default function ChatPage() {
                     type="button"
                     disabled={isSending}
                     onClick={() => handleSendMessage(section.question)}
-                    className="w-full rounded-lg bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-700 border border-slate-100 transition hover:border-teal-300 hover:bg-teal-50/70 hover:text-teal-800 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full rounded-lg bg-subtle/60 px-3 py-2 text-left text-xs font-medium text-ink-secondary border border-sand-border/70 transition hover:border-forest hover:bg-forest-container/60 hover:text-forest-ink disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {section.label}
                   </button>
@@ -533,17 +533,17 @@ export default function ChatPage() {
           {/* Main Section: Extracted Document Preview + Chat */}
           <div className="lg:col-span-8 xl:col-span-9 space-y-6">
             {extractedPages.length > 0 && (
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
+              <div className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm space-y-3">
                 <button
                   type="button"
                   onClick={() => setShowExtractedText((prev) => !prev)}
                   className="w-full flex items-center justify-between text-left"
                 >
-                  <span className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
-                    <BookOpen className="h-4 w-4 text-teal-700" aria-hidden="true" />
+                  <span className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+                    <BookOpen className="h-4 w-4 text-forest" aria-hidden="true" />
                     Uploaded Document Details ({extractedPages.length} {t('pageNumber')})
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest">
                     {showExtractedText ? (
                       <>
                         Hide <ChevronUp className="h-4 w-4" aria-hidden="true" />
@@ -556,21 +556,21 @@ export default function ChatPage() {
                   </span>
                 </button>
                 {showExtractedText && (
-                  <div className="space-y-3 max-h-60 overflow-y-auto pr-1 border-t border-slate-100 pt-3">
+                  <div className="space-y-3 max-h-60 overflow-y-auto pr-1 border-t border-sand-border/70 pt-3">
                     {extractedPages.map((p) => (
                       <div
                         key={p.page}
-                        className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1"
+                        className="rounded-lg border border-sand-border bg-subtle/60 p-3 space-y-1"
                       >
-                        <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
+                        <div className="flex items-center justify-between text-xs font-semibold text-ink">
                           <span>
                             {t('pageNumber')} {p.page}
                           </span>
-                          <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700 border border-blue-100">
+                          <span className="rounded bg-info-container px-2 py-0.5 text-info-ink border border-info-border">
                             {p.method}
                           </span>
                         </div>
-                        <p className="text-xs leading-relaxed text-slate-600 whitespace-pre-line">
+                        <p className="text-xs leading-relaxed text-ink-secondary whitespace-pre-line">
                           {p.text}
                         </p>
                       </div>

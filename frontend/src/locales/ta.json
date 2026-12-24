@@ -1,6 +1,12 @@
 {
   "home": "முகப்பு",
   "dashboard": "டாஷ்போர்டு",
+  "askMedEase": "MedEase-இடம் கேளுங்கள்",
+  "symptomGuidance": "அறிகுறி வழிகாட்டுதல்",
+  "medicineComparison": "மருந்து ஒப்பீடு",
+  "chatHistory": "அரட்டை வரலாறு",
+  "leafletAssistant": "துண்டுப்பிரசுர உதவியாளர்",
+  "languageLabel": "மொழி",
   "features": "அம்சங்கள்",
   "howItWorks": "எப்படி செயல்படுகிறது",
   "getStarted": "தொடங்குங்கள்",

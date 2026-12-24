@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, Pill, X } from 'lucide-react';
+import {
+  GitCompare,
+  Globe,
+  History,
+  LayoutDashboard,
+  Menu,
+  MessageSquare,
+  Pill,
+  Stethoscope,
+  X,
+} from 'lucide-react';
 import { useLanguage } from '../utils/i18n';
 import LanguageSelector from './LanguageSelector';
 
-export default function Navbar() {
+export default function Navbar({ expanded = false, onExpandChange }) {
   const { t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -14,109 +24,201 @@ export default function Navbar() {
   }, [location.pathname]);
 
   const navItems = [
-    { label: t('home'), to: '/', match: (p) => p === '/' },
     {
-      label: 'Medicine Analysis',
+      label: t('dashboard'),
       to: '/dashboard',
-      match: (p) => p === '/dashboard' || p === '/chat',
+      icon: LayoutDashboard,
+      match: (p) => p === '/dashboard',
     },
-    { label: 'Symptom Guidance', to: '/symptoms', match: (p) => p === '/symptoms' },
-    { label: 'Medicine Comparison', to: '/compare', match: (p) => p === '/compare' },
-    { label: 'Chat History', to: '/history', match: (p) => p === '/history' },
+    {
+      label: t('askMedEase'),
+      to: '/chat',
+      icon: MessageSquare,
+      match: (p) => p === '/chat',
+    },
+    {
+      label: t('symptomGuidance'),
+      to: '/symptoms',
+      icon: Stethoscope,
+      match: (p) => p === '/symptoms',
+    },
+    {
+      label: t('medicineComparison'),
+      to: '/compare',
+      icon: GitCompare,
+      match: (p) => p === '/compare',
+    },
+    {
+      label: t('chatHistory'),
+      to: '/history',
+      icon: History,
+      match: (p) => p === '/history',
+    },
   ];
 
+  const renderSidebarContent = (isMobile = false) => {
+    const isExpanded = isMobile || expanded;
+
+    return (
+      <div className="flex h-full flex-col justify-between px-3 py-5">
+        <div className="space-y-6">
+          {/* Brand Header */}
+          <div className="flex items-center justify-between px-1">
+            <Link
+              to="/"
+              onClick={() => isMobile && setMobileOpen(false)}
+              className="flex items-center gap-3 min-w-0 text-ink transition-opacity hover:opacity-90"
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-forest text-white shadow-sm">
+                <Pill className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div
+                className={`leading-tight whitespace-nowrap transition-all duration-[250ms] overflow-hidden ${
+                  isExpanded ? 'opacity-100 w-auto' : 'opacity-0 w-0'
+                }`}
+              >
+                <span className="block font-display text-lg font-bold tracking-tight text-forest">
+                  MedEase
+                </span>
+                <span className="block text-[11px] font-medium text-ink-subtle">
+                  {t('leafletAssistant')}
+                </span>
+              </div>
+            </Link>
+
+            {isMobile && (
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close navigation menu"
+                className="rounded-lg p-1.5 text-ink-secondary hover:bg-subtle hover:text-ink"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            )}
+          </div>
+
+          {/* Vertical Navigation Links */}
+          <nav
+            aria-label={isMobile ? 'Mobile navigation' : 'Primary navigation'}
+            className="space-y-1.5"
+          >
+            {navItems.map((item) => {
+              const active = item.match(location.pathname);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  title={!isExpanded ? item.label : undefined}
+                  onClick={() => isMobile && setMobileOpen(false)}
+                  aria-current={active ? 'page' : undefined}
+                  className={`group flex items-center rounded-lg py-2.5 text-sm font-medium transition-colors duration-150 ${
+                    isExpanded ? 'gap-3 px-3' : 'justify-center px-2'
+                  } ${
+                    active
+                      ? 'bg-forest-container text-forest font-semibold hover:bg-forest hover:text-white'
+                      : 'text-ink hover:bg-forest hover:text-white'
+                  }`}
+                >
+                  <Icon
+                    className={`h-5 w-5 shrink-0 transition-colors duration-150 ${
+                      active
+                        ? 'text-forest group-hover:text-white'
+                        : 'text-ink-secondary group-hover:text-white'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span
+                    className={`truncate whitespace-nowrap transition-all duration-[250ms] ${
+                      isExpanded ? 'opacity-100 w-auto' : 'opacity-0 w-0 overflow-hidden'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
+                </Link>
+              );
+            })}
+
+          </nav>
+        </div>
+
+        {/* Sidebar Footer: Language Selector */}
+        <div className="border-t border-sand-border pt-4">
+          {isExpanded ? (
+            <div className="px-1 space-y-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
+                {t('languageLabel')}
+              </p>
+              <LanguageSelector />
+            </div>
+          ) : (
+            <div className="flex justify-center" title={t('languageLabel')}>
+              <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-sand-border bg-surface text-indigoBrand">
+                <Globe className="h-4 w-4" aria-hidden="true" />
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+    <>
+      {/* Desktop Hover-Expandable Fixed Sidebar (72px collapsed -> 250px expanded) */}
+      <aside
+        onMouseEnter={() => onExpandChange?.(true)}
+        onMouseLeave={() => onExpandChange?.(false)}
+        aria-label="Sidebar navigation"
+        className={`hidden lg:flex lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:h-screen lg:flex-col bg-linen border-r border-sand-border overflow-hidden transition-[width] duration-[250ms] ease-in-out ${
+          expanded ? 'lg:w-[250px] shadow-md' : 'lg:w-[72px]'
+        }`}
+      >
+        {renderSidebarContent(false)}
+      </aside>
+
+      {/* Mobile / Tablet Top Header (hidden on desktop) */}
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-sand-border bg-linen px-4 py-3 text-ink shadow-sm lg:hidden">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-slate-900 transition-opacity hover:opacity-90"
+          className="flex items-center gap-2.5 text-ink transition-opacity hover:opacity-90"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-700 text-white shadow-sm">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest text-white">
             <Pill className="h-5 w-5" aria-hidden="true" />
           </div>
-          <span className="font-display text-lg font-bold tracking-tight text-slate-900">
+          <span className="font-display text-lg font-bold tracking-tight text-forest">
             MedEase
           </span>
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav aria-label="Primary navigation" className="hidden items-center gap-5 lg:flex">
-          {navItems.map((item) => {
-            const active = item.match(location.pathname);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={active ? 'page' : undefined}
-                className={`rounded-md px-2 py-1 text-sm font-medium transition-colors ${
-                  active
-                    ? 'bg-teal-50 text-teal-800 font-semibold'
-                    : 'text-slate-600 hover:text-teal-700'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <a
-            href="/#how-it-works"
-            className="rounded-md px-2 py-1 text-sm font-medium text-slate-600 transition-colors hover:text-teal-700"
-          >
-            About MedEase
-          </a>
-
-          <LanguageSelector />
-        </nav>
-
-        {/* Mobile Controls */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2">
           <LanguageSelector />
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
+            className="rounded-lg p-2 text-ink-secondary hover:bg-subtle hover:text-ink"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Mobile Dropdown */}
+      {/* Mobile Slide-Out Drawer */}
       {mobileOpen && (
-        <nav
-          aria-label="Mobile navigation"
-          className="border-t border-slate-200 bg-white px-4 py-4 space-y-1.5 lg:hidden"
-        >
-          {navItems.map((item) => {
-            const active = item.match(location.pathname);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileOpen(false)}
-                aria-current={active ? 'page' : undefined}
-                className={`block rounded-lg px-3 py-2 text-sm font-medium ${
-                  active
-                    ? 'bg-teal-50 text-teal-800 font-semibold'
-                    : 'text-slate-700 hover:bg-slate-50'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <a
-            href="/#how-it-works"
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
+          <div
+            className="fixed inset-0 bg-black/40 backdrop-blur-[1px]"
             onClick={() => setMobileOpen(false)}
-            className="block rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            About MedEase
-          </a>
-        </nav>
+            aria-hidden="true"
+          />
+          <aside className="relative z-10 flex h-full w-[250px] flex-col bg-linen border-r border-sand-border text-ink shadow-xl">
+            {renderSidebarContent(true)}
+          </aside>
+        </div>
       )}
-    </header>
+    </>
   );
 }

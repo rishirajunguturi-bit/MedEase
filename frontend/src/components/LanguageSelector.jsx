@@ -7,8 +7,8 @@ export default function LanguageSelector({ value, onChange, disabled = false }) 
   const handleChange = onChange || ctx.setLanguage;
 
   return (
-    <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 shadow-sm">
-      <Globe className="h-4 w-4 text-teal-700 shrink-0" />
+    <div className="inline-flex items-center gap-2 rounded-lg border border-sand-border bg-surface px-3 py-1.5 shadow-sm">
+      <Globe className="h-4 w-4 text-indigoBrand shrink-0" />
       <label htmlFor="language-selector" className="sr-only">
         Select language
       </label>
@@ -17,7 +17,7 @@ export default function LanguageSelector({ value, onChange, disabled = false }) 
         value={currentVal}
         onChange={(e) => handleChange(e.target.value)}
         disabled={disabled}
-        className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none cursor-pointer disabled:opacity-60"
+        className="bg-transparent text-sm font-medium text-ink focus:outline-none cursor-pointer disabled:opacity-60"
       >
         {LANGUAGE_OPTIONS.map((lang) => (
           <option key={lang.code} value={lang.code}>

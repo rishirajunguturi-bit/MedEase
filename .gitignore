@@ -23,6 +23,8 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 backend/vectorstore/*
 !backend/vectorstore/.gitkeep
+processed/documents/
+backend/processed/documents/
 
 # IDE & OS
 .vscode/

@@ -19,7 +19,7 @@ function renderInlineBold(text) {
   const parts = text.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, idx) =>
     part.startsWith('**') && part.endsWith('**') ? (
-      <strong key={idx} className="font-semibold text-slate-900">
+      <strong key={idx} className="font-semibold text-ink">
         {part.slice(2, -2)}
       </strong>
     ) : (
@@ -32,13 +32,13 @@ function FormattedAnswer({ content }) {
   if (!content) return null;
   const lines = content.split('\n');
   return (
-    <div className="space-y-1.5 text-sm leading-relaxed text-slate-700">
+    <div className="space-y-1.5 text-sm leading-relaxed text-ink-secondary">
       {lines.map((rawLine, idx) => {
         const line = rawLine.trim();
         if (!line) return <div key={idx} className="h-1" />;
         if (line.startsWith('### ') || line.startsWith('## ')) {
           return (
-            <h4 key={idx} className="font-display text-sm font-bold text-slate-900 pt-1">
+            <h4 key={idx} className="font-display text-sm font-bold text-ink pt-1">
               {line.replace(/^#{2,3}\s+/, '')}
             </h4>
           );
@@ -46,7 +46,7 @@ function FormattedAnswer({ content }) {
         if (line.startsWith('- ') || line.startsWith('* ')) {
           return (
             <div key={idx} className="flex items-start gap-2 pl-2">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-teal-600" />
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-sage" />
               <span>{renderInlineBold(line.slice(2))}</span>
             </div>
           );
@@ -71,10 +71,10 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
     return (
       <div className="flex justify-end">
         <div className="flex max-w-2xl items-start gap-2.5">
-          <div className="rounded-2xl rounded-tr-sm bg-teal-700 px-4 py-3 text-sm text-white shadow-sm">
+          <div className="rounded-2xl rounded-tr-sm bg-forest px-4 py-3 text-sm text-white shadow-sm">
             <p className="leading-relaxed whitespace-pre-line">{message.content}</p>
           </div>
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-700">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-info-container text-info">
             <User className="h-4 w-4" />
           </div>
         </div>
@@ -144,15 +144,15 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
   return (
     <div className="flex justify-start">
       <div className="flex max-w-3xl items-start gap-2.5 w-full">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 border border-teal-200 mt-1">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-container text-forest border border-verified-border mt-1">
           <Bot className="h-4 w-4" />
         </div>
 
-        <div className="flex-1 rounded-2xl rounded-tl-sm border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+        <div className="flex-1 rounded-2xl rounded-tl-sm border border-sand-border bg-surface p-4 shadow-sm space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-sand-border/70 pb-2">
             <span
               className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                isExternal ? 'text-blue-700' : 'text-teal-700'
+                isExternal ? 'text-info' : 'text-forest'
               }`}
             >
               {isExternal ? (
@@ -179,16 +179,16 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
                   type="button"
                   onClick={handleToggleSpeech}
                   title={isSpeaking ? 'Stop reading' : 'Read answer aloud'}
-                  className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                  className="inline-flex items-center gap-1 rounded-md border border-sand-border bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-subtle"
                 >
                   {isSpeaking ? (
                     <>
-                      <VolumeX className="h-3 w-3 text-rose-600" />
+                      <VolumeX className="h-3 w-3 text-danger" />
                       Stop
                     </>
                   ) : (
                     <>
-                      <Volume2 className="h-3 w-3 text-teal-700" />
+                      <Volume2 className="h-3 w-3 text-forest" />
                       Listen
                     </>
                   )}
@@ -200,7 +200,7 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
                   type="button"
                   onClick={handleTranslateMessage}
                   disabled={translating}
-                  className="inline-flex items-center gap-1 rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 hover:bg-teal-100 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-md border border-indigoBrand-border bg-indigoBrand-container px-2 py-0.5 text-[11px] font-semibold text-indigoBrand-ink hover:bg-indigoBrand-border/50 disabled:opacity-50"
                 >
                   <Languages className="h-3 w-3" />
                   {translating
@@ -209,15 +209,15 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
                 </button>
               )}
 
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+              <span className="rounded-md bg-indigoBrand-container px-2 py-0.5 text-[11px] font-medium text-indigoBrand-ink">
                 {displayedOption?.label || message.language || 'English'}
               </span>
             </div>
           </div>
 
           {(message.translationNotice || translateError) && (
-            <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+            <div className="flex items-center gap-2 rounded-lg border border-caution/30 bg-caution-container px-3 py-2 text-xs text-caution-ink">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-caution" />
               <span>{translateError || message.translationNotice}</span>
             </div>
           )}
@@ -238,15 +238,15 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
 
           {/* Task 4: Medical Terminology Explained */}
           {medicalTerms.length > 0 && (
-            <div className="rounded-xl border border-teal-100 bg-teal-50/50 p-3 space-y-2">
-              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-teal-800">
+            <div className="rounded-xl border border-verified-border bg-sage-container p-3 space-y-2">
+              <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-forest-ink">
                 <BookOpen className="h-3.5 w-3.5" />
                 Medical Terms Explained
               </p>
               <div className="grid gap-1.5">
                 {medicalTerms.map((item, idx) => (
-                  <div key={idx} className="text-xs text-slate-700">
-                    <span className="font-semibold text-teal-900">{item.term}:</span>{' '}
+                  <div key={idx} className="text-xs text-ink-secondary">
+                    <span className="font-semibold text-forest-ink">{item.term}:</span>{' '}
                     {item.simple_explanation}
                   </div>
                 ))}
@@ -257,7 +257,7 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
           {/* Source Citations */}
           {infoSources.length > 0 && (
             <div className="space-y-2 pt-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                 {t('supportingReferences')}
               </p>
               {infoSources.map((src, idx) => (
@@ -280,7 +280,7 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
 
           {infoSources.length === 0 && legacySources.length > 0 && (
             <div className="space-y-2 pt-1">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                 {t('supportingReferences')}
               </p>
               {legacySources.map((src) => (
@@ -308,8 +308,8 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
 
           {/* Task 2: Suggested Follow-Up Questions */}
           {isLatest && followUps.length > 0 && onFollowUpClick && (
-            <div className="border-t border-slate-100 pt-3 space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+            <div className="border-t border-sand-border/70 pt-3 space-y-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                 Suggested Follow-Up Questions
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -319,7 +319,7 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
                     type="button"
                     disabled={isSending}
                     onClick={() => onFollowUpClick(q)}
-                    className="rounded-full border border-teal-200 bg-teal-50/70 px-3 py-1 text-xs font-medium text-teal-800 transition hover:bg-teal-100 disabled:opacity-50"
+                    className="rounded-full border border-verified-border bg-forest-container/70 px-3 py-1 text-xs font-medium text-forest-ink transition hover:bg-forest-container disabled:opacity-50"
                   >
                     {q}
                   </button>

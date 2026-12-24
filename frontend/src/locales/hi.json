@@ -1,6 +1,12 @@
 {
   "home": "होम",
   "dashboard": "डैशबोर्ड",
+  "askMedEase": "MedEase से पूछें",
+  "symptomGuidance": "लक्षण मार्गदर्शन",
+  "medicineComparison": "दवा तुलना",
+  "chatHistory": "चैट इतिहास",
+  "leafletAssistant": "पर्चा सहायक",
+  "languageLabel": "भाषा",
   "features": "विशेषताएँ",
   "howItWorks": "यह कैसे काम करता है",
   "getStarted": "शुरू करें",

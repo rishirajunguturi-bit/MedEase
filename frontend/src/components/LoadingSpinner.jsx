@@ -8,8 +8,8 @@ export default function LoadingSpinner({ label = 'Loading...', size = 'md' }) {
   }[size];
 
   return (
-    <div className="inline-flex items-center gap-2 text-slate-600">
-      <Loader2 className={`${sizeClass} animate-spin text-teal-700`} />
+    <div className="inline-flex items-center gap-2 text-ink-secondary">
+      <Loader2 className={`${sizeClass} animate-spin text-forest`} />
       {label && <span className="text-sm font-medium">{label}</span>}
     </div>
   );

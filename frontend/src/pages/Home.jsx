@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowRight,
   BookOpenCheck,
-  Cpu,
   FileText,
-  Globe2,
+  Languages,
+  ScanText,
   ShieldAlert,
   Sparkles,
   UploadCloud,
@@ -22,197 +21,155 @@ export default function Home() {
       icon: Sparkles,
       title: t('feat1Title'),
       description: t('feat1Desc'),
+      accentClass: 'bg-forest-container text-forest',
     },
     {
       icon: AlertTriangle,
       title: t('feat2Title'),
       description: t('feat2Desc'),
+      accentClass: 'bg-terracotta-container text-terracotta',
     },
     {
       icon: BookOpenCheck,
       title: t('feat3Title'),
       description: t('feat3Desc'),
+      accentClass: 'bg-info-container text-info',
     },
     {
-      icon: Globe2,
+      icon: Languages,
       title: t('feat4Title'),
       description: t('feat4Desc'),
+      accentClass: 'bg-indigoBrand-container text-indigoBrand',
     },
   ];
 
   const steps = [
     {
-      number: t('step1Label'),
+      index: 1,
       title: t('step1Title'),
       description: t('step1Desc'),
       icon: UploadCloud,
+      iconClass: 'bg-forest text-white shadow-sm',
     },
     {
-      number: t('step2Label'),
+      index: 2,
       title: t('step2Title'),
       description: t('step2Desc'),
-      icon: Cpu,
+      icon: ScanText,
+      iconClass: 'bg-forest-container text-forest',
     },
     {
-      number: t('step3Label'),
+      index: 3,
       title: t('step3Title'),
       description: t('step3Desc'),
       icon: BookOpenCheck,
+      iconClass: 'bg-forest-container text-forest',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50/40">
-      {/* Hero Section */}
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-20 lg:px-8">
-          <div className="space-y-6 lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
+    <div className="min-h-screen flex flex-col bg-linen">
+      <div className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 lg:px-8 space-y-10">
+        {/* Hero Card */}
+        <section className="rounded-2xl border border-sand-border bg-surface p-7 sm:p-10 shadow-sm">
+          <div className="max-w-3xl space-y-5">
+            <span className="inline-flex items-center gap-2 rounded-full border border-verified-border bg-forest-container px-3 py-1 text-xs font-semibold text-forest-ink">
+              <span className="h-1.5 w-1.5 rounded-full bg-forest" aria-hidden="true" />
               {t('heroBadge')}
             </span>
 
-            <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
+            <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
               {t('heroTitle')}
             </h1>
 
-            <p className="max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+            <p className="max-w-2xl text-sm leading-relaxed text-ink-secondary sm:text-base">
               {t('heroSubtitle')}
             </p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
+                className="inline-flex items-center gap-2 rounded-lg bg-forest px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-hover"
               >
+                <FileText className="h-4 w-4" aria-hidden="true" />
                 {t('simplifyCta')}
-                <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#how-it-works"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-lg border border-sand-border bg-surface px-5 py-2.5 text-sm font-semibold text-ink transition hover:bg-subtle"
               >
                 {t('howItWorks')}
               </a>
             </div>
           </div>
+        </section>
 
-          {/* CSS + Icon Illustration */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6 shadow-sm space-y-4">
-              <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold text-slate-900">
-                      {t('illusOriginalTitle')}
-                    </p>
-                    <p className="text-[11px] text-slate-500">{t('illusOriginalSub')}</p>
-                  </div>
-                </div>
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  {t('illusBadgeFile')}
-                </span>
-              </div>
-
-              <div className="flex justify-center">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-teal-700 text-white shadow-sm">
-                  <ArrowRight className="h-4 w-4 rotate-90" />
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-teal-200 bg-white p-4 space-y-2.5 shadow-sm">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-teal-700" />
-                  <span className="text-xs font-semibold text-teal-800">
-                    {t('illusSimpleTitle')}
-                  </span>
-                </div>
-                <p className="text-xs leading-relaxed text-slate-600">{t('illusSimpleQuote')}</p>
-                <div className="flex items-center gap-2 pt-1">
-                  <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-700">
-                    {t('illusBadgePlain')}
-                  </span>
-                  <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
-                    {t('illusBadgePage')}
-                  </span>
-                </div>
-              </div>
-            </div>
+        {/* Features Section */}
+        <section id="features" className="space-y-5">
+          <div className="space-y-1">
+            <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
+              {t('featuresHeading')}
+            </h2>
+            <p className="text-sm text-ink-secondary">{t('featuresSubheading')}</p>
           </div>
-        </div>
-      </section>
 
-      {/* Features Section */}
-      <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center mb-12 space-y-2">
-          <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
-            {t('featuresHeading')}
-          </h2>
-          <p className="text-sm text-slate-600 sm:text-base">{t('featuresSubheading')}</p>
-        </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((feat) => (
+              <FeatureCard
+                key={feat.title}
+                icon={feat.icon}
+                title={feat.title}
+                description={feat.description}
+                accentClass={feat.accentClass}
+              />
+            ))}
+          </div>
+        </section>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {features.map((feat) => (
-            <FeatureCard
-              key={feat.title}
-              icon={feat.icon}
-              title={feat.title}
-              description={feat.description}
-            />
-          ))}
-        </div>
-      </section>
-
-      {/* How It Works Section */}
-      <section id="how-it-works" className="border-y border-slate-200 bg-white py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl text-center mb-12 space-y-2">
-            <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+        {/* How It Works Section */}
+        <section id="how-it-works" className="space-y-5">
+          <div className="space-y-1">
+            <h2 className="font-display text-xl font-bold text-ink sm:text-2xl">
               {t('howItWorksHeading')}
             </h2>
-            <p className="text-sm text-slate-600 sm:text-base">{t('howItWorksSubheading')}</p>
+            <p className="text-sm text-ink-secondary">{t('howItWorksSubheading')}</p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-3">
-            {steps.map(({ number, title, description, icon: Icon }) => (
+          <div className="grid gap-4 md:grid-cols-3">
+            {steps.map(({ index, title, description, icon: Icon, iconClass }) => (
               <div
-                key={number}
-                className="rounded-xl border border-slate-200 bg-slate-50/50 p-6 shadow-sm"
+                key={index}
+                className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm transition hover:border-mint-accent space-y-3.5"
               >
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-50 text-teal-700 border border-teal-100">
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-blue-700">
-                    {number}
-                  </span>
+                <div className={`inline-flex h-10 w-10 items-center justify-center rounded-lg ${iconClass}`}>
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="font-display text-base font-bold text-slate-900 mb-2">{title}</h3>
-                <p className="text-sm leading-relaxed text-slate-600">{description}</p>
+                <div className="space-y-1.5">
+                  <h3 className="font-display text-sm font-bold text-ink">
+                    {index}. {title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-ink-secondary">{description}</p>
+                </div>
               </div>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Medical Safety Section */}
-      <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-6 shadow-sm">
-          <div className="flex items-start gap-3.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-700">
-              <ShieldAlert className="h-5 w-5" />
-            </div>
-            <div className="space-y-1.5">
-              <h3 className="font-display text-base font-bold text-amber-950">
-                {t('disclaimerTitle')}
-              </h3>
-              <p className="text-sm leading-relaxed text-amber-900">{t('homeDisclaimer')}</p>
+        {/* Medical Safety Disclaimer */}
+        <section>
+          <div className="rounded-xl border border-caution/30 bg-caution-container p-5 shadow-sm">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="h-5 w-5 shrink-0 text-caution-ink mt-0.5" aria-hidden="true" />
+              <div className="space-y-1">
+                <h3 className="font-display text-sm font-bold text-caution-ink">
+                  {t('disclaimerTitle')}
+                </h3>
+                <p className="text-xs leading-relaxed text-caution-ink">{t('homeDisclaimer')}</p>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       <Footer />
     </div>

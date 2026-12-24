@@ -1,6 +1,12 @@
 {
   "home": "Home",
   "dashboard": "Dashboard",
+  "askMedEase": "Ask MedEase",
+  "symptomGuidance": "Symptom Guidance",
+  "medicineComparison": "Medicine Comparison",
+  "chatHistory": "Chat History",
+  "leafletAssistant": "Leaflet Assistant",
+  "languageLabel": "Language",
   "features": "Features",
   "howItWorks": "How It Works",
   "getStarted": "Get Started",

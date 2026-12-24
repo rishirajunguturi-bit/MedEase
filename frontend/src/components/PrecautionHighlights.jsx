@@ -12,39 +12,39 @@ import {
 
 const CATEGORY_STYLES = {
   'Important Warning': {
-    border: 'border-rose-200',
-    bg: 'bg-rose-50/70',
-    badge: 'bg-rose-100 text-rose-800 border-rose-200',
+    border: 'border-danger/30',
+    bg: 'bg-danger-container/70',
+    badge: 'bg-danger-container text-danger-ink border-danger/30',
     icon: AlertOctagon,
-    iconColor: 'text-rose-600',
+    iconColor: 'text-danger',
   },
   Precaution: {
-    border: 'border-amber-200',
-    bg: 'bg-amber-50/70',
-    badge: 'bg-amber-100 text-amber-800 border-amber-200',
+    border: 'border-caution/30',
+    bg: 'bg-caution-container/70',
+    badge: 'bg-caution-container text-caution-ink border-caution/30',
     icon: AlertTriangle,
-    iconColor: 'text-amber-600',
+    iconColor: 'text-caution',
   },
   'Possible Side Effect': {
-    border: 'border-blue-200',
-    bg: 'bg-blue-50/60',
-    badge: 'bg-blue-100 text-blue-800 border-blue-200',
+    border: 'border-info-border',
+    bg: 'bg-info-container/70',
+    badge: 'bg-info-container text-info-ink border-info-border',
     icon: Info,
-    iconColor: 'text-blue-600',
+    iconColor: 'text-info',
   },
   Interaction: {
-    border: 'border-purple-200',
-    bg: 'bg-purple-50/60',
-    badge: 'bg-purple-100 text-purple-800 border-purple-200',
+    border: 'border-plum-border',
+    bg: 'bg-plum-container/70',
+    badge: 'bg-plum-container text-plum-ink border-plum-border',
     icon: ShieldAlert,
-    iconColor: 'text-purple-600',
+    iconColor: 'text-plum',
   },
   'Other Safety Information': {
-    border: 'border-slate-200',
-    bg: 'bg-slate-50',
-    badge: 'bg-slate-100 text-slate-700 border-slate-200',
+    border: 'border-sand-border',
+    bg: 'bg-subtle/70',
+    badge: 'bg-subtle text-ink-secondary border-sand-border',
     icon: Info,
-    iconColor: 'text-slate-600',
+    iconColor: 'text-ink-subtle',
   },
 };
 
@@ -57,9 +57,9 @@ export default function PrecautionHighlights({ warningsData, loading, error, onR
 
   if (loading) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="flex items-center gap-2.5 text-sm font-medium text-slate-700">
-          <Loader2 className="h-4 w-4 animate-spin text-teal-700" />
+      <div className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm">
+        <div className="flex items-center gap-2.5 text-sm font-medium text-ink-secondary">
+          <Loader2 className="h-4 w-4 animate-spin text-forest" />
           Extracting Important Precautions &amp; Warnings from your leaflet...
         </div>
       </div>
@@ -68,15 +68,15 @@ export default function PrecautionHighlights({ warningsData, loading, error, onR
 
   if (error) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50/70 p-4 shadow-sm flex items-center justify-between gap-3">
-        <span className="text-xs text-rose-800">
+      <div className="rounded-xl border border-danger/30 bg-danger-container p-4 shadow-sm flex items-center justify-between gap-3">
+        <span className="text-xs text-danger-ink">
           Warning extraction failed: {error}
         </span>
         {onRetry && (
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-danger/30 bg-surface px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger-container"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Retry
@@ -91,21 +91,21 @@ export default function PrecautionHighlights({ warningsData, loading, error, onR
   const warnings = warningsData.warnings || [];
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+    <div className="rounded-xl border border-sand-border bg-surface p-5 shadow-sm space-y-4">
+      <div className="flex items-center justify-between border-b border-sand-border/70 pb-3">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="h-5 w-5 text-amber-600" />
-          <h2 className="font-display text-base font-bold text-slate-900">
+          <ShieldAlert className="h-5 w-5 text-caution" />
+          <h2 className="font-display text-base font-bold text-ink">
             Important Precautions &amp; Warnings
           </h2>
         </div>
-        <span className="text-xs font-medium text-slate-500">
+        <span className="text-xs font-medium text-ink-subtle">
           {warnings.length} highlight{warnings.length === 1 ? '' : 's'} grounded in document
         </span>
       </div>
 
       {warnings.length === 0 ? (
-        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
+        <div className="rounded-lg border border-sand-border bg-subtle/60 p-3.5 text-xs text-ink-secondary">
           {warningsData.message ||
             'No identifiable warning, precaution, or side-effect sections were found in the uploaded document.'}
         </div>
@@ -129,19 +129,19 @@ export default function PrecautionHighlights({ warningsData, loading, error, onR
                       {w.category}
                     </span>
                     {w.section_name && (
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-subtle">
                         {w.section_name}
                       </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-white/80 px-2 py-0.5 text-[11px] font-semibold text-slate-700 border border-slate-200">
+                    <span className="rounded bg-surface/90 px-2 py-0.5 text-[11px] font-semibold text-ink border border-sand-border">
                       Page {w.page_number}
                     </span>
                     <button
                       type="button"
                       onClick={() => toggleOriginal(w.warning_id)}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700 hover:text-slate-900"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-forest hover:text-forest-hover"
                     >
                       {isOpen ? (
                         <ChevronUp className="h-3.5 w-3.5" />
@@ -153,12 +153,12 @@ export default function PrecautionHighlights({ warningsData, loading, error, onR
                   </div>
                 </div>
 
-                <p className="text-xs leading-relaxed text-slate-800">
+                <p className="text-xs leading-relaxed text-ink">
                   {w.simplified_explanation}
                 </p>
 
                 {isOpen && (
-                  <p className="mt-1.5 rounded-lg border border-slate-200 bg-white/90 p-2.5 text-[11px] leading-relaxed text-slate-600 whitespace-pre-line">
+                  <p className="mt-1.5 rounded-lg border border-sand-border bg-surface/95 p-2.5 text-[11px] leading-relaxed text-ink-secondary whitespace-pre-line">
                     {w.original_text}
                   </p>
                 )}
