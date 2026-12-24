@@ -2,6 +2,66 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Brand & Primary – Deep Forest Green */
+  --color-primary: #244B32;
+  --color-primary-hover: #193923;
+  --color-primary-container: #E8F1E9;
+  --color-on-primary-container: #083918;
+  --color-secondary: #3D774B;
+  --color-secondary-hover: #285934;
+  --color-secondary-container: #F3F8F3;
+  --color-on-secondary-container: #15381E;
+  --color-accent: #77BA84;
+  --color-aqua-tint: #DCEBD9;
+
+  /* Surfaces, Borders & Text */
+  --color-bg-main: #FAF7F0;
+  --color-bg-card: #FFFFFF;
+  --color-bg-subtle: #F2EFE6;
+  --color-text-primary: #262925;
+  --color-text-secondary: #444843;
+  --color-text-subtle: #5C5F5A;
+  --color-border: #E0DDD2;
+  --color-outline: #9E9B90;
+
+  /* Functional & Quick-Action Accents */
+  --color-info: #2C5E8A;
+  --color-info-container: #EAF2FA;
+  --color-info-border: #C9DDF0;
+  --color-info-text: #0D2D4A;
+
+  --color-plum: #6D4C7D;
+  --color-plum-container: #F5EFF8;
+  --color-plum-border: #E2D4EA;
+  --color-plum-text: #381E45;
+
+  --color-terracotta: #B36A46;
+  --color-terracotta-container: #FFEDE6;
+  --color-terracotta-border: #FFDBCC;
+  --color-terracotta-text: #713616;
+  --color-terracotta-dark: #552003;
+
+  --color-indigo: #4B558A;
+  --color-indigo-container: #EEF0FA;
+  --color-indigo-border: #D5DAF0;
+  --color-indigo-text: #1E254D;
+
+  /* Semantic Status */
+  --color-success: #286B3C;
+  --color-success-container: #E4F2E7;
+  --color-success-border: #B7DFC1;
+  --color-success-text: #083918;
+
+  --color-warning: #D97706;
+  --color-warning-container: #FEF3C7;
+  --color-warning-text: #472A00;
+
+  --color-danger: #B91C1C;
+  --color-danger-container: #FEE2E2;
+  --color-danger-text: #690005;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -9,8 +69,8 @@
 
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #ffffff;
-    color: #0f172a;
+    background-color: var(--color-bg-main);
+    color: var(--color-text-primary);
   }
 
   button:focus-visible,
@@ -18,12 +78,12 @@
   input:focus-visible,
   textarea:focus-visible,
   select:focus-visible {
-    outline: 2px solid #0f766e;
+    outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
 }

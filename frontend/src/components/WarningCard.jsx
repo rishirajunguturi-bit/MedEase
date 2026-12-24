@@ -2,18 +2,18 @@ import { AlertCircle, AlertTriangle, Info } from 'lucide-react';
 
 const CATEGORY_STYLES = {
   'Critical Warning': {
-    container: 'border-rose-200 bg-rose-50 text-rose-950',
-    iconWrap: 'bg-rose-100 text-rose-700',
+    container: 'border-danger/30 bg-danger-container text-danger-ink',
+    iconWrap: 'bg-surface/80 text-danger',
     Icon: AlertCircle,
   },
   Caution: {
-    container: 'border-amber-200 bg-amber-50 text-amber-950',
-    iconWrap: 'bg-amber-100 text-amber-700',
+    container: 'border-caution/30 bg-caution-container text-caution-ink',
+    iconWrap: 'bg-surface/80 text-caution',
     Icon: AlertTriangle,
   },
   'General Information': {
-    container: 'border-blue-200 bg-blue-50 text-blue-950',
-    iconWrap: 'bg-blue-100 text-blue-700',
+    container: 'border-info-border bg-info-container text-info-ink',
+    iconWrap: 'bg-surface/80 text-info',
     Icon: Info,
   },
 };

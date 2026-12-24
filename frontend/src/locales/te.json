@@ -1,6 +1,12 @@
 {
   "home": "హోమ్",
   "dashboard": "డ్యాష్‌బోర్డ్",
+  "askMedEase": "MedEase ని అడగండి",
+  "symptomGuidance": "లక్షణాల మార్గదర్శనం",
+  "medicineComparison": "మందుల పోలిక",
+  "chatHistory": "చాట్ చరిత్ర",
+  "leafletAssistant": "పత్రం సహాయకుడు",
+  "languageLabel": "భాష",
   "features": "ఫీచర్లు",
   "howItWorks": "ఇది ఎలా పనిచేస్తుంది",
   "getStarted": "ప్రారంభించండి",

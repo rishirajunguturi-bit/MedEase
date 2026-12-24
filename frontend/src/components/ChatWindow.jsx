@@ -92,18 +92,18 @@ export default function ChatWindow({
   };
 
   return (
-    <div className="flex h-[calc(100vh-11rem)] min-h-[540px] flex-col rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+    <div className="flex h-[calc(100vh-11rem)] min-h-[540px] flex-col rounded-xl border border-sand-border bg-surface shadow-sm overflow-hidden">
       {/* Chat Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sand-border bg-subtle/60 px-5 py-3.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-forest text-white">
             <FileText className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h2 className="truncate font-display text-sm font-bold text-slate-900">
+            <h2 className="truncate font-display text-sm font-bold text-ink">
               {documentName}
             </h2>
-            <p className="text-xs text-slate-500">{t('chatHeaderSubtitle')}</p>
+            <p className="text-xs text-ink-subtle">{t('chatHeaderSubtitle')}</p>
           </div>
         </div>
 
@@ -111,13 +111,13 @@ export default function ChatWindow({
       </div>
 
       {/* Persistent Localized Medical Safety Disclaimer */}
-      <div className="flex items-start gap-2 border-b border-amber-200 bg-amber-50/80 px-5 py-2.5 text-xs text-amber-950">
-        <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
+      <div className="flex items-start gap-2 border-b border-caution/30 bg-caution-container/80 px-5 py-2.5 text-xs text-caution-ink">
+        <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-caution" />
         <span>{t('medicalDisclaimer')}</span>
       </div>
 
       {/* Messages Area */}
-      <div className="flex-1 overflow-y-auto bg-slate-50/50 p-5 space-y-5">
+      <div className="flex-1 overflow-y-auto bg-linen/60 p-5 space-y-5">
         {messages.map((msg, idx) => (
           <ChatMessage
             key={msg.id}
@@ -129,14 +129,14 @@ export default function ChatWindow({
         ))}
 
         {isSending && (
-          <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm w-fit">
+          <div className="rounded-xl border border-sand-border bg-surface px-4 py-3 shadow-sm w-fit">
             <LoadingSpinner size="sm" label={t('searchingAndTranslating')} />
           </div>
         )}
 
         {errorMessage && (
-          <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+          <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-container px-4 py-3 text-sm text-danger-ink">
+            <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-danger" />
             <span>{errorMessage}</span>
           </div>
         )}
@@ -145,9 +145,9 @@ export default function ChatWindow({
       </div>
 
       {/* Input Area */}
-      <form onSubmit={handleFormSubmit} className="border-t border-slate-200 bg-white p-4 space-y-2">
+      <form onSubmit={handleFormSubmit} className="border-t border-sand-border bg-surface p-4 space-y-2">
         {validationError && (
-          <p className="text-xs font-medium text-rose-600">{validationError}</p>
+          <p className="text-xs font-medium text-danger">{validationError}</p>
         )}
         <div className="flex items-center gap-2.5">
           <input
@@ -162,7 +162,7 @@ export default function ChatWindow({
             onKeyDown={handleKeyDown}
             placeholder={t('askQuestion')}
             disabled={isSending}
-            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+            className="flex-1 rounded-xl border border-sand-border bg-subtle/60 px-4 py-2.5 text-sm text-ink placeholder:text-ink-subtle focus:border-forest focus:bg-surface focus:outline-none focus:ring-2 focus:ring-forest/20"
           />
 
           {speechRecCtor && (
@@ -173,8 +173,8 @@ export default function ChatWindow({
               title={isListening ? 'Stop listening' : 'Speak your question'}
               className={`inline-flex items-center justify-center rounded-xl border p-2.5 transition ${
                 isListening
-                  ? 'border-rose-300 bg-rose-50 text-rose-700 animate-pulse'
-                  : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                  ? 'border-danger/40 bg-danger-container text-danger animate-pulse'
+                  : 'border-sand-border bg-surface text-ink-secondary hover:bg-subtle'
               }`}
             >
               {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -184,7 +184,7 @@ export default function ChatWindow({
           <button
             type="submit"
             disabled={isSending}
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-hover disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
             <span className="hidden sm:inline">{t('send')}</span>

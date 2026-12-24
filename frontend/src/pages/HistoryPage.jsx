@@ -130,20 +130,20 @@ export default function HistoryPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-8">
+    <div className="min-h-screen bg-linen py-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
+            <h1 className="font-display text-2xl font-bold text-forest sm:text-3xl">
               Chat History &amp; Document Management
             </h1>
-            <p className="text-sm text-slate-600 mt-1">
+            <p className="text-sm text-ink-secondary mt-1">
               Manage your uploaded medicine leaflets and previous AI conversations from this browser.
             </p>
           </div>
           <Link
             to="/dashboard"
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-teal-800"
+            className="inline-flex items-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-hover"
           >
             <UploadCloud className="h-4 w-4" />
             Upload New Leaflet
@@ -151,8 +151,8 @@ export default function HistoryPage() {
         </div>
 
         {/* Anonymous Session Limitation Notice */}
-        <div className="rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs text-blue-900 flex items-start gap-2.5">
-          <Info className="h-4 w-4 shrink-0 text-blue-700 mt-0.5" />
+        <div className="rounded-xl border border-info-border bg-info-container/70 px-4 py-3 text-xs text-info-ink flex items-start gap-2.5">
+          <Info className="h-4 w-4 shrink-0 text-info mt-0.5" />
           <span>
             <strong>Anonymous Session Storage:</strong> Because MedEase does not require login or
             accounts, your uploaded document list and conversation links are isolated to this browser
@@ -164,7 +164,7 @@ export default function HistoryPage() {
         {error && (
           <div
             role="alert"
-            className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
+            className="rounded-xl border border-danger/30 bg-danger-container px-4 py-3 text-xs text-danger-ink"
           >
             {error}
           </div>
@@ -172,26 +172,26 @@ export default function HistoryPage() {
 
         <div className="grid gap-8 lg:grid-cols-2">
           {/* Previous Conversations */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900">
-                <MessageSquare className="h-5 w-5 text-teal-700" />
+          <section className="rounded-2xl border border-sand-border bg-surface p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-sand-border/70 pb-3">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+                <MessageSquare className="h-5 w-5 text-terracotta" />
                 Previous Conversations
               </h2>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-ink-subtle">
                 {conversations.length} session{conversations.length === 1 ? '' : 's'}
               </span>
             </div>
 
             {loading ? (
-              <div className="flex items-center gap-2 py-8 justify-center text-sm text-slate-500">
-                <Loader2 className="h-4 w-4 animate-spin text-teal-700" />
+              <div className="flex items-center gap-2 py-8 justify-center text-sm text-ink-subtle">
+                <Loader2 className="h-4 w-4 animate-spin text-forest" />
                 Loading conversations...
               </div>
             ) : conversations.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center space-y-2">
-                <p className="text-sm font-medium text-slate-700">No conversation history yet</p>
-                <p className="text-xs text-slate-500">
+              <div className="rounded-xl border border-dashed border-sand-border bg-subtle/50 p-8 text-center space-y-2">
+                <p className="text-sm font-medium text-ink">No conversation history yet</p>
+                <p className="text-xs text-ink-subtle">
                   Upload a medicine leaflet and ask questions in Ask MedEase to see your sessions here.
                 </p>
               </div>
@@ -200,24 +200,24 @@ export default function HistoryPage() {
                 {conversations.map((conv) => (
                   <div
                     key={conv.conversationId}
-                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5"
+                    className="rounded-xl border border-sand-border bg-subtle/50 p-4 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-semibold text-slate-900">
+                        <p className="truncate text-sm font-semibold text-ink">
                           {conv.title}
                         </p>
-                        <p className="text-xs text-slate-500 mt-0.5 flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1">
-                            <Pill className="h-3 w-3 text-teal-700" />
+                        <p className="text-xs text-ink-subtle mt-0.5 flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-forest-container px-2 py-0.5 text-[11px] font-medium text-forest-ink">
+                            <Pill className="h-3 w-3 text-forest" />
                             {conv.medicineName || conv.documentName}
                           </span>
-                          <span>• {conv.messageCount} turn{conv.messageCount === 1 ? '' : 's'}</span>
+                          <span className="font-medium text-verified">• {conv.messageCount} turn{conv.messageCount === 1 ? '' : 's'}</span>
                         </p>
                       </div>
                       {conv.lastActivity && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 shrink-0">
-                          <Clock className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 text-[11px] text-ink-subtle shrink-0">
+                          <Clock className="h-3 w-3 text-terracotta" />
                           {new Date(conv.lastActivity).toLocaleDateString()}
                         </span>
                       )}
@@ -227,7 +227,7 @@ export default function HistoryPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenConversation(conv)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-forest px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-hover"
                       >
                         <ExternalLink className="h-3.5 w-3.5" />
                         Open
@@ -237,7 +237,7 @@ export default function HistoryPage() {
                         disabled={busyId === conv.conversationId}
                         onClick={() => handleDeleteConversation(conv)}
                         aria-label={`Delete conversation ${conv.title}`}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-sand-border bg-surface px-2.5 py-1.5 text-xs font-medium text-danger hover:bg-danger-container disabled:opacity-50"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete
@@ -250,26 +250,26 @@ export default function HistoryPage() {
           </section>
 
           {/* Uploaded Documents */}
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-slate-900">
-                <FileText className="h-5 w-5 text-blue-600" />
+          <section className="rounded-2xl border border-sand-border bg-surface p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-sand-border/70 pb-3">
+              <h2 className="flex items-center gap-2 font-display text-lg font-bold text-ink">
+                <FileText className="h-5 w-5 text-info" />
                 Uploaded Documents
               </h2>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-xs font-medium text-ink-subtle">
                 {docs.length} document{docs.length === 1 ? '' : 's'}
               </span>
             </div>
 
             {docs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center space-y-3">
-                <p className="text-sm font-medium text-slate-700">No uploaded documents</p>
-                <p className="text-xs text-slate-500">
+              <div className="rounded-xl border border-dashed border-sand-border bg-subtle/50 p-8 text-center space-y-3">
+                <p className="text-sm font-medium text-ink">No uploaded documents</p>
+                <p className="text-xs text-ink-subtle">
                   Upload a PDF leaflet or medicine strip photo to inspect its summary, warnings, and Q&amp;A.
                 </p>
                 <Link
                   to="/dashboard"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-teal-800"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-forest px-3.5 py-2 text-xs font-semibold text-white hover:bg-forest-hover"
                 >
                   Go to Medicine Analysis
                 </Link>
@@ -283,19 +283,19 @@ export default function HistoryPage() {
                   return (
                     <div
                       key={doc.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5"
+                      className="rounded-xl border border-sand-border bg-subtle/50 p-4 space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-sm font-semibold text-slate-900">{doc.name}</p>
-                          <p className="text-xs text-slate-500 mt-0.5">
+                          <p className="truncate text-sm font-semibold text-ink">{doc.name}</p>
+                          <p className="text-xs text-ink-subtle mt-0.5">
                             {doc.fileType} • {doc.uploadDate} • Status:{' '}
-                            <span className="font-medium text-teal-700">
+                            <span className="font-medium text-verified">
                               {doc.extractionStatus || 'completed'}
                             </span>
                           </p>
                           {identified && (
-                            <p className="text-xs font-medium text-slate-700 mt-1">
+                            <p className="text-xs font-medium text-ink-secondary mt-1">
                               Identified: {identified}
                             </p>
                           )}
@@ -305,7 +305,7 @@ export default function HistoryPage() {
                       <div className="flex items-center justify-end gap-2 pt-1">
                         <Link
                           to={`/chat?doc=${encodeURIComponent(doc.id)}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-800"
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-forest px-3 py-1.5 text-xs font-semibold text-white hover:bg-forest-hover"
                         >
                           View Details
                         </Link>
@@ -314,7 +314,7 @@ export default function HistoryPage() {
                           disabled={busyId === doc.id}
                           onClick={() => handleDeleteDocument(doc.id)}
                           aria-label={`Delete document ${doc.name}`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-lg border border-sand-border bg-surface px-2.5 py-1.5 text-xs font-medium text-danger hover:bg-danger-container disabled:opacity-50"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete

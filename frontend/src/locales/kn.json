@@ -1,6 +1,12 @@
 {
   "home": "ಮುಖಪುಟ",
   "dashboard": "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
+  "askMedEase": "MedEase ಕೇಳಿ",
+  "symptomGuidance": "ಲಕ್ಷಣ ಮಾರ್ಗದರ್ಶನ",
+  "medicineComparison": "ಔಷಧಿ ಹೋಲಿಕೆ",
+  "chatHistory": "ಚಾಟ್ ಇತಿಹಾಸ",
+  "leafletAssistant": "ಕರಪತ್ರ ಸಹಾಯಕ",
+  "languageLabel": "ಭಾಷೆ",
   "features": "ವೈಶಿಷ್ಟ್ಯಗಳು",
   "howItWorks": "ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",
   "getStarted": "ಪ್ರಾರಂಭಿಸಿ",

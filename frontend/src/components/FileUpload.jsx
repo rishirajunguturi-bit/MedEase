@@ -186,8 +186,8 @@ export default function FileUpload({ onAnalyze }) {
         onDrop={handleDrop}
         className={`rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
           isDragging
-            ? 'border-teal-600 bg-teal-50/70'
-            : 'border-slate-300 bg-slate-50/70 hover:border-teal-500'
+            ? 'border-forest bg-forest-container/70'
+            : 'border-sand-outline/60 bg-subtle/50 hover:border-forest'
         }`}
       >
         <input
@@ -199,18 +199,18 @@ export default function FileUpload({ onAnalyze }) {
           disabled={isProcessing}
         />
 
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-forest-container text-forest">
           <UploadCloud className="h-6 w-6" />
         </div>
 
-        <p className="text-sm font-semibold text-slate-800">{t('dragDropText')}</p>
-        <p className="mt-1 text-xs text-slate-500">{t('supportedFormatsText')}</p>
+        <p className="text-sm font-semibold text-ink">{t('dragDropText')}</p>
+        <p className="mt-1 text-xs text-ink-subtle">{t('supportedFormatsText')}</p>
 
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={isProcessing}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
+          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-sand-border bg-surface px-4 py-2 text-sm font-medium text-ink shadow-sm transition hover:bg-subtle disabled:opacity-50"
         >
           {t('chooseFile')}
         </button>
@@ -218,9 +218,15 @@ export default function FileUpload({ onAnalyze }) {
 
       {/* Selected File Preview */}
       {selectedFile && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-sand-border bg-surface p-4 shadow-sm">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg ${
+                selectedFile.name.toLowerCase().endsWith('.pdf')
+                  ? 'bg-info-container text-info'
+                  : 'bg-plum-container text-plum'
+              }`}
+            >
               {selectedFile.name.toLowerCase().endsWith('.pdf') ? (
                 <FileText className="h-5 w-5" />
               ) : (
@@ -228,10 +234,10 @@ export default function FileUpload({ onAnalyze }) {
               )}
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-900">{selectedFile.name}</p>
-              <p className="text-xs text-slate-500 flex items-center gap-1.5">
+              <p className="truncate text-sm font-semibold text-ink">{selectedFile.name}</p>
+              <p className="text-xs text-ink-subtle flex items-center gap-1.5">
                 <span>{formatBytes(selectedFile.size)}</span>
-                <CheckCircle2 className="h-3.5 w-3.5 text-teal-600" />
+                <CheckCircle2 className="h-3.5 w-3.5 text-verified" />
                 <span>{t('readyToUpload')}</span>
               </p>
             </div>
@@ -242,7 +248,7 @@ export default function FileUpload({ onAnalyze }) {
             onClick={handleRemoveFile}
             disabled={isProcessing}
             aria-label="Remove selected file"
-            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1 rounded-lg border border-sand-border px-2.5 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-danger/30 hover:bg-danger-container hover:text-danger disabled:opacity-50"
           >
             <Trash2 className="h-3.5 w-3.5" />
             {t('remove')}
@@ -252,7 +258,7 @@ export default function FileUpload({ onAnalyze }) {
 
       {/* Real Backend Processing Stages */}
       {isProcessing && (
-        <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 space-y-3">
+        <div className="rounded-xl border border-verified-border bg-sage-container p-4 space-y-3">
           <div className="flex items-center justify-between">
             <LoadingSpinner
               size="sm"
@@ -274,19 +280,19 @@ export default function FileUpload({ onAnalyze }) {
               return (
                 <li key={st.key} className="flex items-center gap-2">
                   {isDone ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-teal-700 shrink-0" />
+                    <CheckCircle2 className="h-3.5 w-3.5 text-verified shrink-0" />
                   ) : isCurrent ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-teal-700 shrink-0" />
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-forest shrink-0" />
                   ) : (
-                    <span className="h-3.5 w-3.5 rounded-full border border-slate-300 shrink-0" />
+                    <span className="h-3.5 w-3.5 rounded-full border border-sand-outline shrink-0" />
                   )}
                   <span
                     className={
                       isDone
-                        ? 'font-medium text-teal-900'
+                        ? 'font-medium text-forest-ink'
                         : isCurrent
-                        ? 'font-semibold text-teal-800'
-                        : 'text-slate-500'
+                        ? 'font-semibold text-forest'
+                        : 'text-ink-subtle'
                     }
                   >
                     {st.label}
@@ -303,7 +309,7 @@ export default function FileUpload({ onAnalyze }) {
           <button
             type="button"
             onClick={handleRetry}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-danger/30 bg-surface px-3 py-1.5 text-xs font-semibold text-danger hover:bg-danger-container"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Retry Processing
@@ -313,8 +319,8 @@ export default function FileUpload({ onAnalyze }) {
 
       {/* Error Message */}
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-          <XCircle className="h-4 w-4 mt-0.5 shrink-0" />
+        <div className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger-container px-4 py-3 text-sm text-danger-ink">
+          <XCircle className="h-4 w-4 mt-0.5 shrink-0 text-danger" />
           <span>{error}</span>
         </div>
       )}
@@ -323,7 +329,7 @@ export default function FileUpload({ onAnalyze }) {
         type="button"
         onClick={handleAnalyze}
         disabled={!selectedFile || isProcessing}
-        className="w-full rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+        className="w-full rounded-xl bg-forest px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isProcessing ? t('processingLeaflet') : t('analyzeLeaflet')}
       </button>
