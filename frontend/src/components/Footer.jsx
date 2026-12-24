@@ -49,6 +49,16 @@ export default function Footer() {
                   {t('chatInterfaceLink')}
                 </Link>
               </li>
+              <li>
+                <Link to="/about" className="hover:text-forest transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/privacy" className="hover:text-forest transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
             </ul>
           </div>
 

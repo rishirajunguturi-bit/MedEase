@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
@@ -64,6 +64,14 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
   const [translating, setTranslating] = useState(false);
   const [translateError, setTranslateError] = useState('');
   const [isSpeaking, setIsSpeaking] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && isSpeaking) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [isSpeaking]);
 
   const isUser = message.role === 'user';
 
@@ -135,7 +143,16 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
     }
   };
 
-  const infoSources = Array.isArray(message.informationSources) ? message.informationSources : [];
+  const rawInfoSources = Array.isArray(message.informationSources) ? message.informationSources : [];
+  const infoSources = rawInfoSources.filter((src, idx, arr) => {
+    const key = `${src.source_type}|${src.page_number}|${(src.section_name || '').trim().toLowerCase()}|${src.url || ''}`;
+    return (
+      arr.findIndex(
+        (s) =>
+          `${s.source_type}|${s.page_number}|${(s.section_name || '').trim().toLowerCase()}|${s.url || ''}` === key
+      ) === idx
+    );
+  });
   const legacySources = Array.isArray(message.sources) ? message.sources : [];
   const medicalTerms = Array.isArray(message.medicalTerms) ? message.medicalTerms : [];
   const followUps = Array.isArray(message.followUpQuestions) ? message.followUpQuestions : [];
@@ -144,8 +161,22 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
   return (
     <div className="flex justify-start">
       <div className="flex max-w-3xl items-start gap-2.5 w-full">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-forest-container text-forest border border-verified-border mt-1">
-          <Bot className="h-4 w-4" />
+        <div className="relative mt-1 shrink-0">
+          {isSpeaking && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-full bg-mint-accent/45 animate-mic-ripple"
+            />
+          )}
+          <div
+            className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
+              isSpeaking
+                ? 'bg-forest text-white border-forest shadow-sm'
+                : 'bg-forest-container text-forest border-verified-border'
+            }`}
+          >
+            <Bot className="h-4 w-4" />
+          </div>
         </div>
 
         <div className="flex-1 rounded-2xl rounded-tl-sm border border-sand-border bg-surface p-4 shadow-sm space-y-3">
@@ -178,13 +209,23 @@ export default function ChatMessage({ message, isLatest = false, onFollowUpClick
                 <button
                   type="button"
                   onClick={handleToggleSpeech}
+                  aria-pressed={isSpeaking}
                   title={isSpeaking ? 'Stop reading' : 'Read answer aloud'}
-                  className="inline-flex items-center gap-1 rounded-md border border-sand-border bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-secondary hover:bg-subtle"
+                  className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[11px] font-medium transition ${
+                    isSpeaking
+                      ? 'border-verified-border bg-forest-container text-forest-ink shadow-sm'
+                      : 'border-sand-border bg-surface text-ink-secondary hover:bg-subtle'
+                  }`}
                 >
                   {isSpeaking ? (
                     <>
+                      <span className="inline-flex items-center gap-0.5 h-3" aria-hidden="true">
+                        <span className="w-0.5 h-2 rounded-full bg-forest animate-voice-bar" style={{ animationDelay: '0ms' }} />
+                        <span className="w-0.5 h-3 rounded-full bg-forest animate-voice-bar" style={{ animationDelay: '160ms' }} />
+                        <span className="w-0.5 h-2 rounded-full bg-forest animate-voice-bar" style={{ animationDelay: '300ms' }} />
+                      </span>
                       <VolumeX className="h-3 w-3 text-danger" />
-                      Stop
+                      Speaking
                     </>
                   ) : (
                     <>

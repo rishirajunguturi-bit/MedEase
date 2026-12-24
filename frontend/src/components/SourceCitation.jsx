@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { BookOpen, ChevronDown, ChevronUp, ExternalLink, FileText, Globe } from 'lucide-react';
-import { useLanguage } from '../utils/i18n';
+import { BookOpen, ChevronDown, ChevronUp, ExternalLink, Globe } from 'lucide-react';
 
 export default function SourceCitation({
   sourceType = 'leaflet',
@@ -14,49 +13,32 @@ export default function SourceCitation({
   sourceCategory,
   retrievalDate,
 }) {
-  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
 
   if (sourceType === 'external') {
+    const label = source || organization || sourceCategory || 'External Medical Source';
     return (
-      <div className="rounded-xl border border-info-border bg-info-container/70 p-3.5 text-xs text-ink-secondary space-y-1.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-info-ink">
-            <Globe className="h-3.5 w-3.5 text-info" />
-            {t('externalSource')}
-          </span>
+      <div className="rounded-lg border border-info-border bg-info-container/60 px-2.5 py-1.5 text-[11px] text-ink-secondary flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Globe className="h-3.5 w-3.5 shrink-0 text-info" />
+          <span className="font-semibold text-info-ink shrink-0">External:</span>
+          <span className="truncate text-ink">{label}</span>
           {retrievalDate && (
-            <span className="text-[11px] text-ink-subtle">Retrieved: {retrievalDate}</span>
+            <span className="hidden sm:inline text-[10px] text-ink-subtle shrink-0">
+              • {retrievalDate}
+            </span>
           )}
         </div>
-        {sourceCategory && (
-          <p className="text-info-ink">
-            <span className="font-semibold">Category:</span> {sourceCategory}
-          </p>
-        )}
-        {organization && (
-          <p className="text-ink-secondary">
-            <span className="font-semibold">Organization:</span> {organization}
-          </p>
-        )}
-        {source && (
-          <p className="text-ink-secondary">
-            <span className="font-semibold">Title:</span> {source}
-          </p>
-        )}
         {url && (
-          <p className="truncate">
-            <span className="font-semibold text-ink-secondary">Reference: </span>
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-info underline hover:text-info-ink"
-            >
-              {url}
-              <ExternalLink className="h-3 w-3 shrink-0" />
-            </a>
-          </p>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 font-semibold text-info hover:text-info-ink hover:underline shrink-0"
+          >
+            Source
+            <ExternalLink className="h-3 w-3 shrink-0" />
+          </a>
         )}
       </div>
     );
@@ -65,48 +47,43 @@ export default function SourceCitation({
   if (!section && !page && !excerpt) return null;
 
   return (
-    <div className="rounded-xl border border-sand-border bg-subtle/60 text-xs text-ink-secondary overflow-hidden">
+    <div className="rounded-lg border border-sand-border bg-subtle/60 text-[11px] text-ink-secondary overflow-hidden">
       <button
         type="button"
         onClick={() => excerpt && setExpanded((prev) => !prev)}
-        className={`flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left ${
+        className={`flex w-full items-center justify-between gap-2 px-2.5 py-1.5 text-left ${
           excerpt ? 'cursor-pointer hover:bg-subtle transition-colors' : 'cursor-default'
         }`}
       >
-        <div className="flex flex-wrap items-center gap-2 font-semibold text-ink">
-          <span className="inline-flex items-center gap-1.5 text-forest-ink uppercase tracking-wider">
-            <BookOpen className="h-3.5 w-3.5 text-forest" />
-            {t('uploadedLeafletSource')}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+          <span className="inline-flex items-center gap-1 font-semibold text-forest-ink shrink-0">
+            <BookOpen className="h-3 w-3 text-forest" />
+            Leaflet
           </span>
           {page !== undefined && page !== null && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-info-container px-2 py-0.5 border border-info-border text-info-ink">
-              <FileText className="h-3 w-3 text-info" />
-              {t('pageNumber')}: {page}
+            <span className="rounded bg-info-container px-1.5 py-0.5 text-[10px] font-semibold text-info-ink border border-info-border shrink-0">
+              p. {page}
             </span>
           )}
           {section && (
-            <span className="rounded-md bg-surface px-2 py-0.5 border border-sand-border text-ink-secondary">
-              Section: {section}
-            </span>
+            <span className="truncate max-w-[260px] text-ink-secondary">{section}</span>
           )}
           {extractionMethod && (
-            <span className="rounded-md bg-surface px-2 py-0.5 border border-sand-border text-ink-subtle font-medium">
+            <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] font-medium text-ink-subtle border border-sand-border shrink-0">
               {extractionMethod}
             </span>
           )}
         </div>
 
         {excerpt && (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-forest shrink-0">
+          <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-forest shrink-0">
             {expanded ? (
               <>
-                Hide passage
-                <ChevronUp className="h-3.5 w-3.5" />
+                Hide <ChevronUp className="h-3 w-3" />
               </>
             ) : (
               <>
-                View passage
-                <ChevronDown className="h-3.5 w-3.5" />
+                View <ChevronDown className="h-3 w-3" />
               </>
             )}
           </span>
@@ -114,8 +91,8 @@ export default function SourceCitation({
       </button>
 
       {expanded && excerpt && (
-        <div className="border-t border-sand-border bg-surface px-3.5 py-3">
-          <p className="border-l-2 border-forest pl-2.5 text-xs text-ink-secondary leading-relaxed whitespace-pre-line">
+        <div className="border-t border-sand-border bg-surface px-3 py-2">
+          <p className="border-l-2 border-forest pl-2 text-[11px] text-ink-secondary leading-relaxed whitespace-pre-line">
             {excerpt}
           </p>
         </div>

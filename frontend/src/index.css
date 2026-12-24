@@ -63,8 +63,17 @@
 }
 
 @layer base {
-  html {
-    scroll-behavior: smooth;
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: clip;
   }
 
   body {
@@ -86,4 +95,69 @@
 .glass-card {
   background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(12px);
+}
+
+.bg-linen-dots {
+  background-image: radial-gradient(rgba(36, 75, 50, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bg-forest-dots {
+  background-image: radial-gradient(rgba(220, 235, 217, 0.18) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 6s ease-in-out 1.2s infinite;
+}
+
+@keyframes micRipple {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes voiceWave {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-mic-ripple {
+  animation: micRipple 1.35s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-voice-bar {
+  animation: voiceWave 0.9s ease-in-out infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-delayed,
+  .animate-mic-ripple,
+  .animate-voice-bar {
+    animation: none;
+  }
 }
