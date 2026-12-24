@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  Camera,
   CheckCircle2,
   FileText,
   Image as ImageIcon,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 import { getJobStatus, retryJob, uploadLeaflet } from '../services/api';
 import { useLanguage } from '../utils/i18n';
+import CameraCapture from './CameraCapture';
 import LoadingSpinner from './LoadingSpinner';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png'];
@@ -36,6 +38,7 @@ export default function FileUpload({ onAnalyze }) {
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [uploadPercent, setUploadPercent] = useState(0);
   const [jobState, setJobState] = useState(null);
@@ -52,21 +55,22 @@ export default function FileUpload({ onAnalyze }) {
 
   const validateAndSetFile = (file) => {
     setError('');
-    if (!file) return;
+    if (!file) return false;
 
     const lower = file.name.toLowerCase();
     const validType = ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext));
     if (!validType) {
       setError('Unsupported file format. Please select a PDF, JPG, JPEG, or PNG file.');
-      return;
+      return false;
     }
 
     if (file.size > MAX_FILE_SIZE_BYTES) {
       setError('File exceeds the maximum allowed size of 10 MB.');
-      return;
+      return false;
     }
 
     setSelectedFile(file);
+    return true;
   };
 
   const handleDrop = (e) => {
@@ -121,9 +125,10 @@ export default function FileUpload({ onAnalyze }) {
     }, 1200);
   };
 
-  const handleAnalyze = async () => {
-    if (!selectedFile || isProcessing) {
-      if (!selectedFile) setError('Please select a medicine leaflet file before analyzing.');
+  const handleAnalyze = async (fileOverride = null) => {
+    const fileToUpload = fileOverride || selectedFile;
+    if (!fileToUpload || isProcessing) {
+      if (!fileToUpload) setError('Please select a medicine leaflet file before analyzing.');
       return;
     }
 
@@ -135,7 +140,7 @@ export default function FileUpload({ onAnalyze }) {
     setError('');
 
     try {
-      const responseData = await uploadLeaflet(selectedFile, (progressEvent) => {
+      const responseData = await uploadLeaflet(fileToUpload, (progressEvent) => {
         if (progressEvent.total) {
           const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
           setUploadPercent(percent);
@@ -157,6 +162,13 @@ export default function FileUpload({ onAnalyze }) {
       setUploadPercent(0);
       setJobState(null);
       setIsProcessing(false);
+    }
+  };
+
+  const handleCameraCapture = (file) => {
+    setIsCameraOpen(false);
+    if (validateAndSetFile(file)) {
+      handleAnalyze(file);
     }
   };
 
@@ -206,15 +218,37 @@ export default function FileUpload({ onAnalyze }) {
         <p className="text-sm font-semibold text-ink">{t('dragDropText')}</p>
         <p className="mt-1 text-xs text-ink-subtle">{t('supportedFormatsText')}</p>
 
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isProcessing}
-          className="mt-4 inline-flex items-center gap-2 rounded-lg border border-sand-border bg-surface px-4 py-2 text-sm font-medium text-ink shadow-sm transition hover:bg-subtle disabled:opacity-50"
-        >
-          {t('chooseFile')}
-        </button>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isProcessing}
+            className="inline-flex items-center gap-2 rounded-lg border border-sand-border bg-surface px-4 py-2 text-sm font-medium text-ink shadow-sm transition hover:bg-subtle disabled:opacity-50"
+          >
+            {t('chooseFile')}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setError('');
+              setIsCameraOpen(true);
+            }}
+            disabled={isProcessing}
+            className="inline-flex items-center gap-2 rounded-lg border border-sand-border bg-surface px-4 py-2 text-sm font-medium text-ink shadow-sm transition hover:border-forest hover:bg-subtle disabled:opacity-50"
+          >
+            <Camera className="h-4 w-4 text-forest" />
+            Take Photo
+          </button>
+        </div>
       </div>
+
+      {/* Live Camera Capture Interface */}
+      {isCameraOpen && !isProcessing && (
+        <CameraCapture
+          onCapture={handleCameraCapture}
+          onClose={() => setIsCameraOpen(false)}
+        />
+      )}
 
       {/* Selected File Preview */}
       {selectedFile && (
@@ -327,7 +361,7 @@ export default function FileUpload({ onAnalyze }) {
 
       <button
         type="button"
-        onClick={handleAnalyze}
+        onClick={() => handleAnalyze()}
         disabled={!selectedFile || isProcessing}
         className="w-full rounded-xl bg-forest px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-forest-hover disabled:cursor-not-allowed disabled:opacity-50"
       >
