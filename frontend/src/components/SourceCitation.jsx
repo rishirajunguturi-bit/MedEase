@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, ChevronDown, ChevronUp, ExternalLink, FileText, Globe } from 'lucide-react';
+import { useLanguage } from '../utils/i18n';
 
 export default function SourceCitation({
   sourceType = 'leaflet',
@@ -12,6 +13,7 @@ export default function SourceCitation({
   url,
   retrievalDate,
 }) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
 
   if (sourceType === 'external') {
@@ -20,7 +22,7 @@ export default function SourceCitation({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-blue-800">
             <Globe className="h-3.5 w-3.5" />
-            SOURCE: EXTERNAL MEDICAL INFORMATION
+            {t('externalSource')}
           </span>
           {retrievalDate && (
             <span className="text-[11px] text-slate-500">Retrieved: {retrievalDate}</span>
@@ -68,12 +70,12 @@ export default function SourceCitation({
         <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-800">
           <span className="inline-flex items-center gap-1.5 text-teal-700 uppercase tracking-wider">
             <BookOpen className="h-3.5 w-3.5" />
-            SOURCE: UPLOADED LEAFLET
+            {t('uploadedLeafletSource')}
           </span>
           {page !== undefined && page !== null && (
             <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 border border-blue-100 text-blue-700">
               <FileText className="h-3 w-3" />
-              Page: {page}
+              {t('pageNumber')}: {page}
             </span>
           )}
           {section && (

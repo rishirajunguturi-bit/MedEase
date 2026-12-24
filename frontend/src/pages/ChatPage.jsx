@@ -11,16 +11,9 @@ import {
 } from 'lucide-react';
 import ChatWindow from '../components/ChatWindow';
 import { askLeaflet, identifyMedicine } from '../services/api';
+import { useLanguage } from '../utils/i18n';
 
 const STORAGE_KEY = 'medicine_simplifier_recent_docs';
-
-const AVAILABLE_SECTIONS = [
-  { label: 'Uses', question: 'What is this medicine used for?' },
-  { label: 'Dosage Instructions', question: 'What are the dosage instructions?' },
-  { label: 'Possible Side Effects', question: 'What are the possible side effects?' },
-  { label: 'Warnings & Precautions', question: 'What warnings and precautions should I follow?' },
-  { label: 'Storage Information', question: 'How should this medicine be stored?' },
-];
 
 const SAMPLE_MESSAGES = [
   {
@@ -32,7 +25,7 @@ const SAMPLE_MESSAGES = [
     id: 'sample-1-ai',
     role: 'assistant',
     isSample: true,
-    language: 'English',
+    languageCode: 'en',
     content:
       'This medicine is used to help relieve pain and reduce fever, according to the uploaded leaflet.',
     citation: {
@@ -46,6 +39,7 @@ const SAMPLE_MESSAGES = [
 export default function ChatPage() {
   const [searchParams] = useSearchParams();
   const docId = searchParams.get('doc');
+  const { language, setLanguage, t } = useLanguage();
 
   const [activeDocId, setActiveDocId] = useState(null);
   const [documentName, setDocumentName] = useState('Sample Medicine Leaflet.pdf');
@@ -61,9 +55,16 @@ export default function ChatPage() {
   const [savingConfirm, setSavingConfirm] = useState(false);
 
   const [messages, setMessages] = useState(SAMPLE_MESSAGES);
-  const [language, setLanguage] = useState('English');
   const [isSending, setIsSending] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  const availableSections = [
+    { label: t('uses'), question: 'What is this medicine used for?' },
+    { label: t('dosageInstructions'), question: 'What are the dosage instructions?' },
+    { label: t('possibleSideEffects'), question: 'What are the possible side effects?' },
+    { label: t('warningsAndPrecautions'), question: 'What warnings and precautions should I follow?' },
+    { label: t('storageInformation'), question: 'How should this medicine be stored?' },
+  ];
 
   useEffect(() => {
     try {
@@ -153,6 +154,7 @@ export default function ChatPage() {
         {
           id: `notice-${Date.now()}`,
           role: 'assistant',
+          languageCode: 'en',
           content:
             'No uploaded medicine leaflet is selected. Please upload a PDF or image on the Dashboard first to ask questions.',
         },
@@ -166,6 +168,7 @@ export default function ChatPage() {
       const response = await askLeaflet({
         documentId: activeDocId,
         question: questionText,
+        language,
         topK: 5,
       });
 
@@ -174,17 +177,19 @@ export default function ChatPage() {
         {
           id: `ai-${Date.now()}`,
           role: 'assistant',
-          language: 'English',
+          languageCode: response.language,
+          language: response.language_name,
           answerStatus: response.answer_status,
           sourceOrigin: response.source_origin,
           content: response.answer,
+          englishAnswer: response.english_answer || response.answer,
+          translationNotice: response.translation_notice,
           sources: response.sources || [],
           informationSources: response.information_sources || [],
         },
       ]);
       return true;
     } catch (err) {
-      // Remove the optimistic user message and preserve the question in input
       setMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
       setErrorMessage(err.message || 'Could not generate an answer. Please try again.');
       return false;
@@ -203,13 +208,13 @@ export default function ChatPage() {
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                  Uploaded Medicine Document
+                  {t('medicineInformation')}
                 </span>
                 <Link
                   to="/dashboard"
                   className="text-xs font-semibold text-teal-700 hover:underline"
                 >
-                  Change
+                  {t('change')}
                 </Link>
               </div>
 
@@ -233,7 +238,7 @@ export default function ChatPage() {
                 className="flex w-full items-center justify-center gap-2 rounded-lg border border-teal-700 bg-white px-4 py-2 text-sm font-semibold text-teal-700 transition hover:bg-teal-50"
               >
                 <PlusCircle className="h-4 w-4" />
-                New conversation
+                {t('newConversation')}
               </button>
             </div>
 
@@ -243,7 +248,7 @@ export default function ChatPage() {
                 <div className="flex items-center justify-between">
                   <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-800">
                     <Pill className="h-4 w-4 text-teal-700" />
-                    MEDICINE IDENTIFIED
+                    {t('medicineIdentified')}
                   </h3>
                   <button
                     type="button"
@@ -251,7 +256,7 @@ export default function ChatPage() {
                     className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:underline"
                   >
                     <Edit3 className="h-3 w-3" />
-                    {isEditingMed ? 'Cancel' : 'Confirm / Edit'}
+                    {isEditingMed ? t('cancel') : t('confirmEdit')}
                   </button>
                 </div>
 
@@ -288,7 +293,7 @@ export default function ChatPage() {
                     ) : (
                       <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 pt-1">
                         <CheckCircle2 className="h-3.5 w-3.5" />
-                        Confirmed
+                        {t('confirmed')}
                       </div>
                     )}
                   </div>
@@ -346,12 +351,12 @@ export default function ChatPage() {
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
               <h3 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 <ListChecks className="h-4 w-4 text-teal-700" />
-                Available Information Sections
+                {t('availableSections')}
               </h3>
               <div className="space-y-1.5">
-                {AVAILABLE_SECTIONS.map((section) => (
+                {availableSections.map((section) => (
                   <button
-                    key={section.label}
+                    key={section.question}
                     type="button"
                     disabled={isSending}
                     onClick={() => handleSendMessage(section.question)}
@@ -371,10 +376,9 @@ export default function ChatPage() {
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
                   <h3 className="flex items-center gap-2 font-display text-sm font-bold text-slate-900">
                     <BookOpen className="h-4 w-4 text-teal-700" />
-                    Extracted Leaflet Text Preview ({extractedPages.length} page
-                    {extractedPages.length > 1 ? 's' : ''})
+                    {t('extractedPreviewTitle')} ({extractedPages.length} {t('pageNumber')})
                   </h3>
-                  <span className="text-xs text-slate-500">Original extracted text</span>
+                  <span className="text-xs text-slate-500">{t('originalExtractedText')}</span>
                 </div>
                 <div className="space-y-3 max-h-52 overflow-y-auto pr-1">
                   {extractedPages.map((p) => (
@@ -383,7 +387,9 @@ export default function ChatPage() {
                       className="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1"
                     >
                       <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-                        <span>Page {p.page}</span>
+                        <span>
+                          {t('pageNumber')} {p.page}
+                        </span>
                         <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700 border border-blue-100">
                           {p.method}
                         </span>

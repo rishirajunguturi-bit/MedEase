@@ -100,13 +100,14 @@ export async function searchLeaflet({ documentId, question, topK = 5 }) {
 }
 
 /**
- * Phase 4.1 Hybrid RAG endpoint: POST /api/ask.
+ * Phase 5 Multilingual Hybrid RAG endpoint: POST /api/ask.
  */
-export async function askLeaflet({ documentId, question, topK = 5 }) {
+export async function askLeaflet({ documentId, question, language = 'en', topK = 5 }) {
   try {
     const { data } = await apiClient.post('/api/ask', {
       document_id: documentId,
       question,
+      language,
       top_k: topK,
     });
     return data;
@@ -117,12 +118,19 @@ export async function askLeaflet({ documentId, question, topK = 5 }) {
   }
 }
 
-export async function translateResponse({ text, targetLanguage }) {
-  return {
-    translatedText: text,
-    targetLanguage,
-    isDemoLocalOnly: true,
-  };
+/**
+ * Phase 5: Translate an explanation via POST /api/translate.
+ */
+export async function translateText({ text, targetLanguage }) {
+  try {
+    const { data } = await apiClient.post('/api/translate', {
+      text,
+      target_language: targetLanguage,
+    });
+    return data;
+  } catch (error) {
+    throw new Error(extractApiError(error, 'Could not translate the explanation.'));
+  }
 }
 
 export async function getChatHistory(documentId) {

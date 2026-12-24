@@ -1,8 +1,11 @@
 import { Globe } from 'lucide-react';
-
-const LANGUAGES = ['English', 'Telugu', 'Hindi', 'Tamil', 'Kannada'];
+import { LANGUAGE_OPTIONS, useLanguage } from '../utils/i18n';
 
 export default function LanguageSelector({ value, onChange, disabled = false }) {
+  const ctx = useLanguage();
+  const currentVal = value !== undefined ? value : ctx.language;
+  const handleChange = onChange || ctx.setLanguage;
+
   return (
     <div className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 shadow-sm">
       <Globe className="h-4 w-4 text-teal-700 shrink-0" />
@@ -11,14 +14,14 @@ export default function LanguageSelector({ value, onChange, disabled = false }) 
       </label>
       <select
         id="language-selector"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
+        value={currentVal}
+        onChange={(e) => handleChange(e.target.value)}
         disabled={disabled}
         className="bg-transparent text-sm font-medium text-slate-700 focus:outline-none cursor-pointer disabled:opacity-60"
       >
-        {LANGUAGES.map((lang) => (
-          <option key={lang} value={lang}>
-            {lang}
+        {LANGUAGE_OPTIONS.map((lang) => (
+          <option key={lang.code} value={lang.code}>
+            {lang.native}
           </option>
         ))}
       </select>

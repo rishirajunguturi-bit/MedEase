@@ -1,0 +1,26 @@
+{
+  "document_id": "d6aa7fd1-ad54-4702-93be-38d47e580014",
+  "filename": "fallback_fictional.pdf",
+  "total_pages": 1,
+  "total_chunks": 1,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "medicine_name": "MEDEASE FICTIONAL TABLETS",
+    "active_ingredient": null,
+    "strength": "500mg",
+    "manufacturer": "MedEase Fictional Pharma Labs",
+    "packaging_details": "Tablets",
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "extraction_method": "PDF_TEXT",
+      "text": "MEDEASE FICTIONAL TABLETS 500mg\nManufactured by MedEase Fictional Pharma Labs\n1. Uses: Temporary relief of headache and fever.\n2. Possible side effects: Nausea and dizziness.\n3. Warnings: Do not exceed 4 tablets (2000mg) in 24 hours. Do not take if you have severe\nliver disease."
+    }
+  ]
+}

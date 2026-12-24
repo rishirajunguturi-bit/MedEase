@@ -1,0 +1,44 @@
+{
+  "document_id": "5f62ecde-e109-4b4e-8bdc-bae39edc51ea",
+  "filename": "metraformin.jpeg",
+  "total_pages": 1,
+  "total_chunks": 4,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "medicine_identification": {
+    "medicine_name": "GLYCOMET 500 SR",
+    "active_ingredient": "Metformin Hydrochloride",
+    "strength": "500 mg",
+    "manufacturer": "USV Private Limited",
+    "packaging_details": "Sustained Release Tablets",
+    "identification_status": "identified",
+    "needs_confirmation": false,
+    "confirmation_prompt": null
+  },
+  "chunks": [
+    {
+      "chunk_id": "chunk_001",
+      "page_number": 1,
+      "extraction_method": "OCR",
+      "text": "~vuigu oubiallitu leiease tablet contains: Metformin Hydrochloride IP 500 mg"
+    },
+    {
+      "chunk_id": "chunk_002",
+      "page_number": 1,
+      "extraction_method": "OCR",
+      "text": "Dusaye As directed by the Physician. Store protected from moisture, at a temperature not 6 SCHEDULE H PRESCRIPTION DRUG exceeding 30'C. CAUTION: Not to be sold by retail Keep out of reach of children: 8 without the prescription of a Registered Medical Practitioner: USV Caution: Lactic acidosis is a rare but Manufactured by: 2 serious metabolic complication, 1 USV Privvate Limited may requirate any trerciat treaation and and/or intection. B.SD. Marg; Govandi, Mumbai; India"
+    },
+    {
+      "chunk_id": "chunk_003",
+      "page_number": 1,
+      "extraction_method": "OCR",
+      "text": "E 8 Metformin Hydrochloride Sustained 5 8 8+ Release Tablets IP 500 mg GLYCOMET 500 SR 22 9 I Eachuncoat-SoG.anedr8easg Dosage: 8 taeteorcintaiydrochloride IP Sioce ecoea bedheophyocsate; Je 3 500 mg exceeding 30*C. at a temperature not SCHEDULE H PRESCRIPTION DRUG 5 6 without the prescription of a CAUTION: Not to be sold by retail Keep out of reach f children"
+    },
+    {
+      "chunk_id": "chunk_004",
+      "page_number": 1,
+      "extraction_method": "OCR",
+      "text": ". 8 1 Registered Medical Practitioner: USV 2222 Caution: Lactic acidosis is a rare but Manufactured by: L serious metabolic complication, USV Private Limited I and and/or intection: may requirate any trerciat treaction Mumbai, India B.S.D. Marg; Govandi, Metformin Hvdrochloride Sustained 5"
+    }
+  ]
+}

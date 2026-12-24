@@ -1,229 +1,159 @@
-import json
 import logging
 import re
-from abc import ABC, abstractmethod
-from typing import Dict, Optional
+import time
+from typing import Dict, Optional, Tuple
 
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 
 from app.config import settings
-from app.models.chat import StructuredAnswer
-from app.models.user import SUPPORTED_LANGUAGES
-from app.utils.prompts import TRANSLATION_SYSTEM_PROMPT
+from app.services.llm_service import llm_service
 
 logger = logging.getLogger(__name__)
 
+SUPPORTED_LANGUAGES: Dict[str, str] = {
+    "en": "English",
+    "te": "Telugu",
+    "hi": "Hindi",
+    "ta": "Tamil",
+    "kn": "Kannada",
+}
 
-class BaseTranslationProvider(ABC):
-    """Abstract translation interface so IndicTrans2 can be plugged in seamlessly later."""
+NAME_TO_CODE: Dict[str, str] = {name.lower(): code for code, name in SUPPORTED_LANGUAGES.items()}
 
-    provider_name: str = "base"
+TRANSLATION_SYSTEM_PROMPT = """You are a precise medical translator translating patient-friendly medicine information into {target_language}.
 
-    @abstractmethod
-    def translate_text(
-        self,
-        text: str,
-        target_language: str,
-        source_language: str = "English",
-        medicine_name: Optional[str] = None,
-    ) -> str:
-        raise NotImplementedError
-
-    @abstractmethod
-    def translate_structured(
-        self,
-        structured: StructuredAnswer,
-        target_language: str,
-        source_language: str = "English",
-        medicine_name: Optional[str] = None,
-    ) -> StructuredAnswer:
-        raise NotImplementedError
+STRICT MEDICAL TRANSLATION RULES:
+1. Preserve the exact original medical meaning.
+2. Do not add new medical information during translation.
+3. Do not remove or soften any warnings, contraindications, or precautions.
+4. Preserve medicine brand names and active ingredient names accurately (keep in English or transliterate accurately alongside).
+5. Preserve all numbers, measurements, frequencies, and units (e.g., 500 mg, 25°C, 24 hours) without converting units.
+6. Preserve medical conditions and contraindications accurately.
+7. Do not change the meaning of dosage-related instructions.
+8. Do not invent translations for ambiguous medical terms; where an exact local-language equivalent is unavailable, keep the original medical term and explain it simply in {target_language}.
+9. Return ONLY the translated text without extra commentary."""
 
 
-class GeminiTranslationProvider(BaseTranslationProvider):
-    """Gemini-backed medical translation provider."""
+class TranslationServiceError(Exception):
+    """Raised when translation fails or an unsupported language is requested."""
 
-    provider_name = "gemini"
-
-    def __init__(self):
-        self._client: genai.Client | None = None
-
-    def _get_client(self) -> genai.Client:
-        if not settings.GEMINI_API_KEY:
-            raise RuntimeError(
-                "GEMINI_API_KEY is not configured. Set it in backend/.env to use translation."
-            )
-        if self._client is None:
-            self._client = genai.Client(api_key=settings.GEMINI_API_KEY)
-        return self._client
-
-    def translate_text(
-        self,
-        text: str,
-        target_language: str,
-        source_language: str = "English",
-        medicine_name: Optional[str] = None,
-    ) -> str:
-        if not text or target_language.lower() == source_language.lower():
-            return text
-
-        system_prompt = TRANSLATION_SYSTEM_PROMPT.format(
-            source_language=source_language,
-            target_language=target_language,
-        )
-        med_hint = f"Medicine name to preserve accurately: {medicine_name}\n\n" if medicine_name else ""
-        prompt = f"{med_hint}Text to translate:\n{text}"
-
-        client = self._get_client()
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                temperature=0.1,
-            ),
-        )
-        return (response.text or text).strip()
-
-    def translate_structured(
-        self,
-        structured: StructuredAnswer,
-        target_language: str,
-        source_language: str = "English",
-        medicine_name: Optional[str] = None,
-    ) -> StructuredAnswer:
-        if target_language.lower() == source_language.lower():
-            return structured
-
-        payload: Dict[str, Optional[str]] = {
-            k: v for k, v in structured.model_dump().items() if v is not None
-        }
-        if not payload:
-            return structured
-
-        system_prompt = TRANSLATION_SYSTEM_PROMPT.format(
-            source_language=source_language,
-            target_language=target_language,
-        )
-        med_hint = f"Medicine name to preserve accurately: {medicine_name}\n\n" if medicine_name else ""
-        prompt = (
-            f"{med_hint}Translate ONLY the string values in this JSON object to {target_language}. "
-            f"Keep the JSON keys unchanged and return valid JSON:\n"
-            f"{json.dumps(payload, ensure_ascii=False)}"
-        )
-
-        client = self._get_client()
-        response = client.models.generate_content(
-            model=settings.GEMINI_MODEL,
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                system_instruction=system_prompt,
-                temperature=0.1,
-                response_mime_type="application/json",
-            ),
-        )
-
-        raw = (response.text or "").strip()
-        fence_match = re.search(r"```(?:json)?\s*(\{.*?\})\s*```", raw, re.DOTALL)
-        if fence_match:
-            raw = fence_match.group(1)
-
-        try:
-            translated_dict = json.loads(raw)
-            return StructuredAnswer(
-                simple_explanation=translated_dict.get("simple_explanation", structured.simple_explanation),
-                important_warnings=translated_dict.get("important_warnings", structured.important_warnings),
-                side_effects=translated_dict.get("side_effects", structured.side_effects),
-                precautions=translated_dict.get("precautions", structured.precautions),
-            )
-        except Exception as exc:
-            logger.warning("Structured translation JSON parse failed, falling back per-field: %s", exc)
-            return StructuredAnswer(
-                simple_explanation=(
-                    self.translate_text(structured.simple_explanation, target_language, source_language, medicine_name)
-                    if structured.simple_explanation
-                    else None
-                ),
-                important_warnings=(
-                    self.translate_text(structured.important_warnings, target_language, source_language, medicine_name)
-                    if structured.important_warnings
-                    else None
-                ),
-                side_effects=(
-                    self.translate_text(structured.side_effects, target_language, source_language, medicine_name)
-                    if structured.side_effects
-                    else None
-                ),
-                precautions=(
-                    self.translate_text(structured.precautions, target_language, source_language, medicine_name)
-                    if structured.precautions
-                    else None
-                ),
-            )
-
-
-class IndicTrans2TranslationProvider(BaseTranslationProvider):
-    """
-    Placeholder adapter for future local/hosted IndicTrans2 model integration.
-    Supports English <-> Telugu, Hindi, Tamil, Kannada.
-    """
-
-    provider_name = "indictrans2"
-
-    def translate_text(
-        self,
-        text: str,
-        target_language: str,
-        source_language: str = "English",
-        medicine_name: Optional[str] = None,
-    ) -> str:
-        raise NotImplementedError("IndicTrans2 provider is not yet configured. Use Gemini provider.")
-
-    def translate_structured(
-        self,
-        structured: StructuredAnswer,
-        target_language: str,
-        source_language: str = "English",
-        medicine_name: Optional[str] = None,
-    ) -> StructuredAnswer:
-        raise NotImplementedError("IndicTrans2 provider is not yet configured. Use Gemini provider.")
+    def __init__(self, message: str, status_code: int = 502):
+        super().__init__(message)
+        self.message = message
+        self.status_code = status_code
 
 
 class TranslationService:
-    """Routes translation requests to the configured translation provider."""
+    """
+    Handles language validation, Unicode script detection, question-to-English
+    translation for FAISS retrieval, and medical-grade answer translation via
+    the existing Gemini client.
+    """
 
-    def __init__(self, provider: BaseTranslationProvider | None = None):
-        self.provider: BaseTranslationProvider = provider or GeminiTranslationProvider()
+    def __init__(self):
+        self._cache: Dict[Tuple[str, str, str], str] = {}
 
     @staticmethod
-    def validate_language(language: str) -> str:
-        for supported in SUPPORTED_LANGUAGES:
-            if supported.lower() == language.strip().lower():
-                return supported
+    def normalize_language(language: Optional[str]) -> Tuple[str, str]:
+        """Validate and normalize a language code or name -> (code, full_name)."""
+        raw = (language or "en").strip().lower()
+        if raw in SUPPORTED_LANGUAGES:
+            return raw, SUPPORTED_LANGUAGES[raw]
+        if raw in NAME_TO_CODE:
+            code = NAME_TO_CODE[raw]
+            return code, SUPPORTED_LANGUAGES[code]
         raise ValueError(
-            f"Unsupported language '{language}'. Supported languages: {', '.join(SUPPORTED_LANGUAGES)}."
+            f"Unsupported language '{language}'. Supported codes: {', '.join(SUPPORTED_LANGUAGES.keys())}."
         )
 
-    def translate_text(
-        self,
-        text: str,
-        target_language: str,
-        source_language: str = "English",
-        medicine_name: Optional[str] = None,
-    ) -> str:
-        target = self.validate_language(target_language)
-        return self.provider.translate_text(text, target, source_language, medicine_name)
+    @staticmethod
+    def detect_language(text: str) -> str:
+        """Detect Indian language script from Unicode codepoints; defaults to 'en'."""
+        if re.search(r"[\u0C00-\u0C7F]", text):
+            return "te"
+        if re.search(r"[\u0900-\u097F]", text):
+            return "hi"
+        if re.search(r"[\u0B80-\u0BFF]", text):
+            return "ta"
+        if re.search(r"[\u0C80-\u0CFF]", text):
+            return "kn"
+        return "en"
 
-    def translate_structured_answer(
-        self,
-        structured: StructuredAnswer,
-        target_language: str,
-        source_language: str = "English",
-        medicine_name: Optional[str] = None,
-    ) -> StructuredAnswer:
-        target = self.validate_language(target_language)
-        return self.provider.translate_structured(structured, target, source_language, medicine_name)
+    def _call_gemini_translate(self, prompt: str, system_instruction: str) -> str:
+        client = llm_service._get_client()
+        max_attempts = 2
+        for attempt in range(1, max_attempts + 1):
+            try:
+                response = client.models.generate_content(
+                    model=settings.GEMINI_MODEL,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        temperature=0.1,
+                    ),
+                )
+                translated = (getattr(response, "text", None) or "").strip()
+                if not translated:
+                    raise TranslationServiceError("Gemini returned an empty translation.", status_code=502)
+                return translated
+            except genai_errors.APIError as exc:
+                code = getattr(exc, "code", None) or 502
+                if code in (429, 503) and attempt < max_attempts:
+                    time.sleep(2)
+                    continue
+                raise TranslationServiceError(
+                    f"Translation API error ({code}): {exc}",
+                    status_code=429 if code == 429 else 502,
+                ) from exc
+            except TranslationServiceError:
+                raise
+            except Exception as exc:
+                raise TranslationServiceError(f"Translation failed: {exc}", status_code=502) from exc
+
+        raise TranslationServiceError("Translation failed after retries.", status_code=502)
+
+    def translate_question_to_english(self, question: str, detected_or_selected: str) -> str:
+        """Translate a non-English user question into English for FAISS semantic search."""
+        cleaned = question.strip()
+        if not cleaned:
+            return cleaned
+        if detected_or_selected == "en" and self.detect_language(cleaned) == "en":
+            return cleaned
+
+        cache_key = (cleaned, detected_or_selected, "en")
+        if cache_key in self._cache:
+            return self._cache[cache_key]
+
+        prompt = (
+            "Translate this medicine-related user question into clear English for document search. "
+            "Preserve any medicine names, numbers, and units. Return ONLY the English question:\n\n"
+            f"{cleaned}"
+        )
+        translated = self._call_gemini_translate(
+            prompt=prompt,
+            system_instruction="You are a concise medical query translator. Output only the English translation.",
+        )
+        self._cache[cache_key] = translated
+        return translated
+
+    def translate_explanation(self, text: str, target_language: str) -> str:
+        """Translate a generated English explanation into the target language."""
+        code, lang_name = self.normalize_language(target_language)
+        cleaned = (text or "").strip()
+        if not cleaned or code == "en":
+            return cleaned
+
+        cache_key = (cleaned, "en", code)
+        if cache_key in self._cache:
+            return self._cache[cache_key]
+
+        system_prompt = TRANSLATION_SYSTEM_PROMPT.format(target_language=lang_name)
+        prompt = f"Translate the following medicine explanation into {lang_name}:\n\n{cleaned}"
+        translated = self._call_gemini_translate(prompt=prompt, system_instruction=system_prompt)
+        self._cache[cache_key] = translated
+        return translated
 
 
 translation_service = TranslationService()

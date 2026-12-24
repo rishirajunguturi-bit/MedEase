@@ -7,7 +7,7 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database.mongodb import db_manager
-from app.routes import ask, health, identify, search, upload
+from app.routes import ask, health, identify, search, translate, upload
 
 logging.basicConfig(
     level=logging.INFO,
@@ -52,6 +52,7 @@ app.include_router(upload.router)
 app.include_router(search.router)
 app.include_router(identify.router)
 app.include_router(ask.router)
+app.include_router(translate.router)
 
 
 @app.get("/", tags=["Root"])

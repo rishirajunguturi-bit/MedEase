@@ -1,4 +1,5 @@
 import logging
+import re
 import time
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
@@ -25,6 +26,7 @@ STRICT RULES:
 6. Never interpret the absence of a warning as proof of safety.
 7. Direct users to a qualified doctor or pharmacist for individual medical decisions.
 8. If the question mentions severe allergic reactions or urgent symptoms, advise immediate emergency medical care.
+9. If the user's question is unrelated to the identified medicine or healthcare (e.g., general trivia, weather, coding, sports), politely state that you can only answer questions about the medicine and do not dump unrelated medicine details.
 
 Keep the answer clear, structured with bullet points where helpful, and easy for patients to understand."""
 
@@ -109,7 +111,36 @@ class ExternalMedicineService:
         return sources
 
     @staticmethod
+    def _fetch_openfda_label(term: str) -> Optional[Dict]:
+        """Fetch an official drug label from OpenFDA by generic name."""
+        candidates = []
+        clean = term.strip()
+        if clean.lower() == "paracetamol":
+            candidates.append("acetaminophen")
+        else:
+            candidates.append(clean)
+            first_word = clean.split()[0]
+            if first_word.lower() != clean.lower():
+                candidates.append(first_word)
+
+        with httpx.Client(timeout=10.0) as http_client:
+            for candidate in candidates:
+                api_url = (
+                    f"https://api.fda.gov/drug/label.json"
+                    f'?search=openfda.generic_name:"{quote_plus(candidate)}"&limit=1'
+                )
+                try:
+                    resp = http_client.get(api_url)
+                    if resp.status_code == 200:
+                        results = resp.json().get("results") or []
+                        if results:
+                            return results[0]
+                except Exception as exc:
+                    logger.warning("OpenFDA request failed for %s: %s", candidate, exc)
+        return None
+
     def _search_openfda_fallback(
+        self,
         question: str,
         active_ingredient: Optional[str],
         medicine_name: Optional[str],
@@ -122,54 +153,75 @@ class ExternalMedicineService:
         if not term:
             return None
 
-        # OpenFDA uses USAN names (e.g. acetaminophen for paracetamol)
-        query_term = "acetaminophen" if term.lower() == "paracetamol" else term
-        api_url = (
-            f"https://api.fda.gov/drug/label.json"
-            f"?search=openfda.generic_name:{quote_plus(query_term)}&limit=1"
-        )
-        try:
-            with httpx.Client(timeout=10.0) as http_client:
-                resp = http_client.get(api_url)
-                if resp.status_code != 200:
-                    return None
-                payload = resp.json()
-        except Exception as exc:
-            logger.warning("OpenFDA fallback request failed: %s", exc)
+        label = self._fetch_openfda_label(term)
+        if not label:
             return None
 
-        results = payload.get("results") or []
-        if not results:
-            return None
-
-        label = results[0]
         q_lower = question.lower()
         sections: List[str] = []
-        if any(k in q_lower for k in ("use", "for", "indication", "treat")):
-            sections.extend(label.get("indications_and_usage") or [])
-        if any(k in q_lower for k in ("side effect", "reaction", "adverse")):
-            sections.extend(label.get("adverse_reactions") or [])
-        if any(k in q_lower for k in ("warn", "precaution", "danger", "safe", "alcohol", "liver")):
-            sections.extend(label.get("warnings") or label.get("boxed_warning") or [])
-        if any(k in q_lower for k in ("interact", "other medicine")):
-            sections.extend(label.get("drug_interactions") or [])
-        if any(k in q_lower for k in ("store", "storage")):
-            sections.extend(label.get("storage_and_handling") or [])
+        section_label = "General Information"
 
-        if not sections:
-            sections = (
-                label.get("indications_and_usage")
-                or label.get("purpose")
-                or label.get("warnings")
-                or []
-            )
+        if re.search(r"\b(side effects?|adverse|reactions?)\b", q_lower):
+            section_label = "Possible Side Effects"
+            sections.extend(label.get("adverse_reactions") or [])
+            sections.extend(label.get("when_using") or [])
+            sections.extend(label.get("stop_use") or [])
+        elif re.search(r"\b(dosage|dose|directions?|how to take|how much|how many)\b", q_lower):
+            section_label = "Dosage & Directions"
+            sections.extend(label.get("dosage_and_administration") or [])
+            sections.extend(label.get("directions") or [])
+        elif re.search(r"\b(warnings?|precautions?|contraindications?|do not|avoid|alcohol|liver)\b", q_lower):
+            section_label = "Warnings & Precautions"
+            sections.extend(label.get("boxed_warning") or [])
+            sections.extend(label.get("warnings") or [])
+            sections.extend(label.get("do_not_use") or [])
+            sections.extend(label.get("ask_doctor") or [])
+        elif re.search(r"\b(interactions?|other medicines?|other drugs?)\b", q_lower):
+            section_label = "Drug Interactions"
+            sections.extend(label.get("drug_interactions") or [])
+            sections.extend(label.get("ask_doctor_or_pharmacist") or [])
+        elif re.search(r"\b(pregnan\w*|breast-?feeding|nursing)\b", q_lower):
+            section_label = "Pregnancy & Breastfeeding"
+            sections.extend(label.get("pregnancy_or_breast_feeding") or [])
+            sections.extend(label.get("pregnancy") or [])
+        elif re.search(r"\b(store|storage|keep|temperature)\b", q_lower):
+            section_label = "Storage Information"
+            sections.extend(label.get("storage_and_handling") or [])
+        elif re.search(r"\b(uses?|used for|indications?|what is this|treat|purpose|what does it do|help with)\b", q_lower):
+            section_label = "Uses & Indications"
+            sections.extend(label.get("indications_and_usage") or [])
+            sections.extend(label.get("purpose") or [])
+        elif re.search(r"\b(overdose|too much|ingredients?|composition|contains?|active|what is in)\b", q_lower):
+            section_label = "Composition & Overdose"
+            sections.extend(label.get("active_ingredient") or [])
+            sections.extend(label.get("overdosage") or [])
+            sections.extend(label.get("description") or [])
 
         if not sections:
             return None
 
-        excerpt = "\n\n".join(str(s).strip() for s in sections[:2] if str(s).strip())[:1400]
+        excerpt = "\n\n".join(str(s).strip() for s in sections[:2] if str(s).strip())[:1600]
         if not excerpt:
             return None
+
+        # Try summarizing the specific FDA section with Gemini for a clean patient-friendly answer
+        summarized_answer = None
+        try:
+            client = self._get_client()
+            resp = client.models.generate_content(
+                model=settings.GEMINI_MODEL,
+                contents=(
+                    f"Medicine: {medicine_name or active_ingredient}\n"
+                    f"User Question: {question}\n"
+                    f"Official FDA Section ({section_label}):\n{excerpt}\n\n"
+                    "Explain the answer to the user's question in simple, clear bullet points "
+                    "using ONLY the official FDA section above. Do not invent facts or personalized dosages."
+                ),
+                config=types.GenerateContentConfig(temperature=0.2),
+            )
+            summarized_answer = (getattr(resp, "text", None) or "").strip() or None
+        except Exception as exc:
+            logger.info("Gemini summarization skipped for OpenFDA excerpt (%s); returning direct excerpt.", exc)
 
         brand = (label.get("openfda", {}).get("brand_name") or [term])[0]
         set_id = label.get("set_id")
@@ -179,17 +231,23 @@ class ExternalMedicineService:
             else "https://open.fda.gov/apis/drug/label/"
         )
 
-        return {
-            "status": "success",
-            "answer": (
-                f"Based on official FDA drug label information for {active_ingredient or brand}:\n\n"
+        final_answer = (
+            summarized_answer
+            if summarized_answer
+            else (
+                f"**{section_label}** (from official FDA drug label for {active_ingredient or brand}):\n\n"
                 f"{excerpt}\n\n"
                 "Always consult a qualified doctor or pharmacist before making medication decisions."
-            ),
+            )
+        )
+
+        return {
+            "status": "success",
+            "answer": final_answer,
             "sources": [
                 {
                     "source_type": "external",
-                    "source_title": f"FDA Drug Label — {brand}",
+                    "source_title": f"FDA Drug Label ({section_label}) — {brand}",
                     "organization": "U.S. Food and Drug Administration (openFDA)",
                     "url": ref_url,
                     "retrieval_date": datetime.now(timezone.utc).date().isoformat(),

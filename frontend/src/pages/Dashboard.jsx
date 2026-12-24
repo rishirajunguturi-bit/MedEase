@@ -4,10 +4,12 @@ import { CheckCircle2, Clock, Eye, FileText, Globe2, Layers, Server } from 'luci
 import FileUpload from '../components/FileUpload';
 import Footer from '../components/Footer';
 import { getBackendHealth } from '../services/api';
+import { useLanguage } from '../utils/i18n';
 
 const STORAGE_KEY = 'medicine_simplifier_recent_docs';
 
 export default function Dashboard() {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const [recentDocs, setRecentDocs] = useState([]);
   const [backendOnline, setBackendOnline] = useState(null);
@@ -53,11 +55,9 @@ export default function Dashboard() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
             <h1 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
-              Your Medicine Workspace
+              {t('workspaceTitle')}
             </h1>
-            <p className="text-sm text-slate-600 sm:text-base">
-              Upload a medicine leaflet to understand its information better.
-            </p>
+            <p className="text-sm text-slate-600 sm:text-base">{t('workspaceSubtitle')}</p>
           </div>
 
           <div
@@ -71,10 +71,10 @@ export default function Dashboard() {
           >
             <Server className="h-3.5 w-3.5" />
             {backendOnline === true
-              ? 'FastAPI Backend Connected'
+              ? t('backendConnected')
               : backendOnline === false
-              ? 'Backend Offline (Start port 8000)'
-              : 'Checking Backend...'}
+              ? t('backendOffline')
+              : t('checkingBackend')}
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export default function Dashboard() {
               <Layers className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500">Total Documents</p>
+              <p className="text-xs font-medium text-slate-500">{t('totalDocuments')}</p>
               <p className="font-display text-xl font-bold text-slate-900">{recentDocs.length}</p>
             </div>
           </div>
@@ -95,9 +95,11 @@ export default function Dashboard() {
               <Clock className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500">Recent Activity</p>
+              <p className="text-xs font-medium text-slate-500">{t('recentActivity')}</p>
               <p className="font-display text-sm font-bold text-slate-900">
-                {recentDocs[0] ? `Last: ${recentDocs[0].uploadDate}` : 'No uploads yet'}
+                {recentDocs[0]
+                  ? `${t('lastUploadPrefix')} ${recentDocs[0].uploadDate}`
+                  : t('noUploadsYet')}
               </p>
             </div>
           </div>
@@ -107,9 +109,9 @@ export default function Dashboard() {
               <Globe2 className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-xs font-medium text-slate-500">Supported Languages</p>
+              <p className="text-xs font-medium text-slate-500">{t('supportedLanguages')}</p>
               <p className="font-display text-sm font-bold text-slate-900">
-                English, Telugu, Hindi, Tamil, Kannada
+                {t('supportedLanguagesList')}
               </p>
             </div>
           </div>
@@ -122,11 +124,9 @@ export default function Dashboard() {
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
               <div>
                 <h2 className="font-display text-lg font-bold text-slate-900">
-                  Upload Medicine Leaflet
+                  {t('uploadMedicine')}
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Files are uploaded to FastAPI for PyMuPDF text extraction and EasyOCR processing.
-                </p>
+                <p className="text-xs text-slate-500 mt-0.5">{t('uploadSubtitle')}</p>
               </div>
               <FileUpload onAnalyze={handleUploadComplete} />
             </div>
@@ -142,7 +142,7 @@ export default function Dashboard() {
                         {lastResult.name}
                       </h3>
                       <p className="text-xs text-slate-500">
-                        {lastResult.totalPages} page(s) • Status: {lastResult.extractionStatus}
+                        {t('uploadSuccessful')} • {lastResult.totalPages} {t('pageNumber')}
                       </p>
                     </div>
                   </div>
@@ -152,7 +152,7 @@ export default function Dashboard() {
                     className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-teal-800"
                   >
                     <Eye className="h-3.5 w-3.5" />
-                    Open Document Preview
+                    {t('openDocPreview')}
                   </button>
                 </div>
 
@@ -163,7 +163,9 @@ export default function Dashboard() {
                       className="rounded-lg border border-slate-200 bg-slate-50 p-3.5 space-y-1.5"
                     >
                       <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-                        <span>Page {pageItem.page}</span>
+                        <span>
+                          {t('pageNumber')} {pageItem.page}
+                        </span>
                         <span className="rounded bg-blue-50 px-2 py-0.5 text-blue-700 border border-blue-100">
                           {pageItem.method}
                         </span>
@@ -181,16 +183,15 @@ export default function Dashboard() {
           {/* Recent Documents Section */}
           <div className="lg:col-span-5 rounded-xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 h-fit">
             <div>
-              <h2 className="font-display text-lg font-bold text-slate-900">Recent Documents</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Temporary frontend document history stored in browser localStorage.
-              </p>
+              <h2 className="font-display text-lg font-bold text-slate-900">
+                {t('recentDocuments')}
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">{t('recentDocsSubtitle')}</p>
             </div>
 
             {recentDocs.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center text-sm text-slate-500">
-                No documents uploaded yet. Select a leaflet on the left and click &ldquo;Analyze
-                Leaflet&rdquo; to extract its text.
+                {t('noDocsUploaded')}
               </div>
             ) : (
               <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
@@ -218,7 +219,7 @@ export default function Dashboard() {
                       className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-800 shrink-0"
                     >
                       <Eye className="h-3.5 w-3.5" />
-                      View
+                      {t('view')}
                     </button>
                   </div>
                 ))}

@@ -1,8 +1,17 @@
-import { Bot, Globe, Sparkles, User } from 'lucide-react';
+import { useState } from 'react';
+import { AlertTriangle, Bot, Globe, Languages, Sparkles, User } from 'lucide-react';
+import { translateText } from '../services/api';
+import { LANGUAGE_OPTIONS, useLanguage } from '../utils/i18n';
 import SourceCitation from './SourceCitation';
 import WarningCard from './WarningCard';
 
 export default function ChatMessage({ message }) {
+  const { language: activeLangCode, t } = useLanguage();
+  const [overrideText, setOverrideText] = useState(null);
+  const [overrideLangCode, setOverrideLangCode] = useState(null);
+  const [translating, setTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState('');
+
   const isUser = message.role === 'user';
 
   if (isUser) {
@@ -19,6 +28,42 @@ export default function ChatMessage({ message }) {
       </div>
     );
   }
+
+  const displayedContent = overrideText !== null ? overrideText : message.content;
+  const displayedLangCode = overrideLangCode || message.languageCode || 'en';
+  const activeOption = LANGUAGE_OPTIONS.find((l) => l.code === activeLangCode);
+  const displayedOption = LANGUAGE_OPTIONS.find((l) => l.code === displayedLangCode);
+
+  const canTranslate =
+    !message.isSample &&
+    displayedContent &&
+    activeLangCode &&
+    displayedLangCode !== activeLangCode;
+
+  const handleTranslateMessage = async () => {
+    setTranslating(true);
+    setTranslateError('');
+    try {
+      const sourceText = message.englishAnswer || message.content;
+      if (activeLangCode === 'en') {
+        setOverrideText(sourceText);
+        setOverrideLangCode('en');
+      } else {
+        const res = await translateText({
+          text: sourceText,
+          targetLanguage: activeLangCode,
+        });
+        setOverrideText(res.translated_text);
+        setOverrideLangCode(res.target_language);
+      }
+    } catch (err) {
+      setTranslateError(
+        err.message || 'Translation failed; keeping original answer.'
+      );
+    } finally {
+      setTranslating(false);
+    }
+  };
 
   const infoSources = Array.isArray(message.informationSources)
     ? message.informationSources
@@ -52,19 +97,40 @@ export default function ChatMessage({ message }) {
                 : message.answerStatus === 'needs_confirmation'
                 ? 'Medicine Confirmation Required'
                 : message.answerStatus === 'insufficient_context'
-                ? 'Insufficient Information'
-                : 'Simplified Leaflet Explanation'}
+                ? t('noInformationFound')
+                : t('retrievedInformation')}
             </span>
-            {message.language && (
+
+            <div className="flex items-center gap-2">
+              {canTranslate && (
+                <button
+                  type="button"
+                  onClick={handleTranslateMessage}
+                  disabled={translating}
+                  className="inline-flex items-center gap-1 rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 hover:bg-teal-100 disabled:opacity-50"
+                >
+                  <Languages className="h-3 w-3" />
+                  {translating
+                    ? t('translating')
+                    : `${t('translateTo')} ${activeOption?.label || activeLangCode}`}
+                </button>
+              )}
               <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                {message.language}
+                {displayedOption?.label || message.language || 'English'}
               </span>
-            )}
+            </div>
           </div>
 
-          {message.content && (
+          {(message.translationNotice || translateError) && (
+            <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+              <span>{translateError || message.translationNotice}</span>
+            </div>
+          )}
+
+          {displayedContent && (
             <div className="text-sm leading-relaxed text-slate-700 whitespace-pre-line">
-              {message.content}
+              {displayedContent}
             </div>
           )}
 
@@ -76,11 +142,11 @@ export default function ChatMessage({ message }) {
             />
           )}
 
-          {/* Phase 4.1: Hybrid Sources (Uploaded Leaflet vs External Medical Info) */}
+          {/* Phase 4.1 + 5: Hybrid Sources (preserved in original language/URLs) */}
           {infoSources.length > 0 && (
             <div className="space-y-2 pt-1">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Supporting References
+                {t('supportingReferences')}
               </p>
               {infoSources.map((src, idx) => (
                 <SourceCitation
@@ -98,11 +164,10 @@ export default function ChatMessage({ message }) {
             </div>
           )}
 
-          {/* Fallback for legacy leaflet-only sources array */}
           {infoSources.length === 0 && legacySources.length > 0 && (
             <div className="space-y-2 pt-1">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-                Supporting References (click to view original passage)
+                {t('supportingReferences')}
               </p>
               {legacySources.map((src) => (
                 <SourceCitation

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, FileText, Send, ShieldCheck } from 'lucide-react';
+import { useLanguage } from '../utils/i18n';
 import ChatMessage from './ChatMessage';
 import LanguageSelector from './LanguageSelector';
 import LoadingSpinner from './LoadingSpinner';
@@ -13,6 +14,7 @@ export default function ChatWindow({
   isSending,
   errorMessage = '',
 }) {
+  const { t } = useLanguage();
   const [inputValue, setInputValue] = useState('');
   const [validationError, setValidationError] = useState('');
   const bottomRef = useRef(null);
@@ -24,14 +26,13 @@ export default function ChatWindow({
   const submitMessage = async () => {
     const trimmed = inputValue.trim();
     if (!trimmed) {
-      setValidationError('Please enter a question before sending.');
+      setValidationError(t('emptyQuestionError'));
       return;
     }
     setValidationError('');
     setInputValue('');
 
     const succeeded = await onSendMessage(trimmed);
-    // Preserve the user's question in the input box if the backend request failed
     if (succeeded === false) {
       setInputValue(trimmed);
     }
@@ -65,23 +66,17 @@ export default function ChatWindow({
             <h2 className="truncate font-display text-sm font-bold text-slate-900">
               {documentName}
             </h2>
-            <p className="text-xs text-slate-500">
-              Hybrid RAG • Uploaded Leaflet + Verified External Medical Sources
-            </p>
+            <p className="text-xs text-slate-500">{t('chatHeaderSubtitle')}</p>
           </div>
         </div>
 
         <LanguageSelector value={language} onChange={onLanguageChange} disabled={isSending} />
       </div>
 
-      {/* Persistent Medical Safety Disclaimer */}
+      {/* Persistent Localized Medical Safety Disclaimer */}
       <div className="flex items-start gap-2 border-b border-amber-200 bg-amber-50/80 px-5 py-2.5 text-xs text-amber-950">
         <ShieldCheck className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
-        <span>
-          This AI assistant simplifies information from medicine leaflets. It does not replace
-          professional medical advice. Consult your doctor or pharmacist before making
-          medication-related decisions.
-        </span>
+        <span>{t('medicalDisclaimer')}</span>
       </div>
 
       {/* Messages Area */}
@@ -92,10 +87,7 @@ export default function ChatWindow({
 
         {isSending && (
           <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm w-fit">
-            <LoadingSpinner
-              size="sm"
-              label="Searching uploaded leaflet & verified medical sources..."
-            />
+            <LoadingSpinner size="sm" label={t('searchingAndTranslating')} />
           </div>
         )}
 
@@ -125,7 +117,7 @@ export default function ChatWindow({
               if (validationError) setValidationError('');
             }}
             onKeyDown={handleKeyDown}
-            placeholder="Ask a question about this medicine..."
+            placeholder={t('askQuestion')}
             disabled={isSending}
             className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-600/20"
           />
@@ -135,7 +127,7 @@ export default function ChatWindow({
             className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-50"
           >
             <Send className="h-4 w-4" />
-            <span className="hidden sm:inline">Send</span>
+            <span className="hidden sm:inline">{t('send')}</span>
           </button>
         </div>
       </form>

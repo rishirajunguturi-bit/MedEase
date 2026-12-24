@@ -12,51 +12,51 @@ import {
 } from 'lucide-react';
 import FeatureCard from '../components/FeatureCard';
 import Footer from '../components/Footer';
+import { useLanguage } from '../utils/i18n';
 
 export default function Home() {
+  const { t } = useLanguage();
+
   const features = [
     {
       icon: Sparkles,
-      title: 'Simple Explanations',
-      description: 'Convert complex medical terminology into easy-to-understand language.',
+      title: t('feat1Title'),
+      description: t('feat1Desc'),
     },
     {
       icon: AlertTriangle,
-      title: 'Important Warnings',
-      description: 'Identify important precautions and side effects mentioned in the leaflet.',
+      title: t('feat2Title'),
+      description: t('feat2Desc'),
     },
     {
       icon: BookOpenCheck,
-      title: 'Source References',
-      description: 'View the original leaflet text supporting AI explanations.',
+      title: t('feat3Title'),
+      description: t('feat3Desc'),
     },
     {
       icon: Globe2,
-      title: 'Multilingual Support',
-      description: 'Understand medicine information in your preferred language.',
+      title: t('feat4Title'),
+      description: t('feat4Desc'),
     },
   ];
 
   const steps = [
     {
-      number: 'Step 1',
-      title: 'Upload Your Leaflet.',
-      description:
-        'Select or drag-and-drop a PDF or image of your medicine package leaflet.',
+      number: t('step1Label'),
+      title: t('step1Title'),
+      description: t('step1Desc'),
       icon: UploadCloud,
     },
     {
-      number: 'Step 2',
-      title: 'AI Understands the Information.',
-      description:
-        'The system extracts key medical sections, warnings, and instructions for retrieval.',
+      number: t('step2Label'),
+      title: t('step2Title'),
+      description: t('step2Desc'),
       icon: Cpu,
     },
     {
-      number: 'Step 3',
-      title: 'Get Simple Explanations.',
-      description:
-        'Read plain-language answers in your chosen language alongside original leaflet citations.',
+      number: t('step3Label'),
+      title: t('step3Title'),
+      description: t('step3Desc'),
       icon: BookOpenCheck,
     },
   ];
@@ -68,16 +68,15 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:py-20 lg:px-8">
           <div className="space-y-6 lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50 px-3.5 py-1 text-xs font-semibold text-teal-800">
-              Healthcare Document Simplification
+              {t('heroBadge')}
             </span>
 
             <h1 className="font-display text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-              Understand Your Medicines, Without the Medical Jargon.
+              {t('heroTitle')}
             </h1>
 
             <p className="max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              Upload your medicine leaflet and let AI explain its uses, side effects and important
-              warnings in simple language.
+              {t('heroSubtitle')}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -85,14 +84,14 @@ export default function Home() {
                 to="/dashboard"
                 className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800"
               >
-                Simplify My Medicine Leaflet
+                {t('simplifyCta')}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#how-it-works"
                 className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                How It Works
+                {t('howItWorks')}
               </a>
             </div>
           </div>
@@ -106,12 +105,14 @@ export default function Home() {
                     <FileText className="h-5 w-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-slate-900">Original Medicine Leaflet</p>
-                    <p className="text-[11px] text-slate-500">Dense clinical terminology & fine print</p>
+                    <p className="text-xs font-semibold text-slate-900">
+                      {t('illusOriginalTitle')}
+                    </p>
+                    <p className="text-[11px] text-slate-500">{t('illusOriginalSub')}</p>
                   </div>
                 </div>
                 <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                  PDF / Image
+                  {t('illusBadgeFile')}
                 </span>
               </div>
 
@@ -125,19 +126,16 @@ export default function Home() {
                 <div className="flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-teal-700" />
                   <span className="text-xs font-semibold text-teal-800">
-                    Simple Explanation + Citation
+                    {t('illusSimpleTitle')}
                   </span>
                 </div>
-                <p className="text-xs leading-relaxed text-slate-600">
-                  “This medicine helps relieve pain and reduce fever. Check Section: Warnings on
-                  Page 2 before taking with other pain relievers.”
-                </p>
+                <p className="text-xs leading-relaxed text-slate-600">{t('illusSimpleQuote')}</p>
                 <div className="flex items-center gap-2 pt-1">
                   <span className="rounded-md bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-700">
-                    Plain Language
+                    {t('illusBadgePlain')}
                   </span>
                   <span className="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-blue-700">
-                    Page 2 Reference
+                    {t('illusBadgePage')}
                   </span>
                 </div>
               </div>
@@ -150,11 +148,9 @@ export default function Home() {
       <section id="features" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center mb-12 space-y-2">
           <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
-            Built for Clarity and Patient Safety
+            {t('featuresHeading')}
           </h2>
-          <p className="text-sm text-slate-600 sm:text-base">
-            Every explanation is structured to help you read your leaflet with confidence.
-          </p>
+          <p className="text-sm text-slate-600 sm:text-base">{t('featuresSubheading')}</p>
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -174,11 +170,9 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-2xl text-center mb-12 space-y-2">
             <h2 className="font-display text-2xl font-bold text-slate-900 sm:text-3xl">
-              How It Works
+              {t('howItWorksHeading')}
             </h2>
-            <p className="text-sm text-slate-600 sm:text-base">
-              Three straightforward steps from dense leaflet text to clear understanding.
-            </p>
+            <p className="text-sm text-slate-600 sm:text-base">{t('howItWorksSubheading')}</p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
@@ -212,13 +206,9 @@ export default function Home() {
             </div>
             <div className="space-y-1.5">
               <h3 className="font-display text-base font-bold text-amber-950">
-                Medical Safety Disclaimer
+                {t('disclaimerTitle')}
               </h3>
-              <p className="text-sm leading-relaxed text-amber-900">
-                This application provides simplified explanations of medicine leaflets for
-                informational purposes only. It does not replace professional medical advice. Always
-                consult a qualified doctor or pharmacist for dosage and treatment decisions.
-              </p>
+              <p className="text-sm leading-relaxed text-amber-900">{t('homeDisclaimer')}</p>
             </div>
           </div>
         </div>

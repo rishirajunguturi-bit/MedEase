@@ -8,6 +8,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { uploadLeaflet } from '../services/api';
+import { useLanguage } from '../utils/i18n';
 import LoadingSpinner from './LoadingSpinner';
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png'];
@@ -20,6 +21,7 @@ function formatBytes(bytes) {
 }
 
 export default function FileUpload({ onAnalyze }) {
+  const { t } = useLanguage();
   const fileInputRef = useRef(null);
   const [selectedFile, setSelectedFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -72,7 +74,7 @@ export default function FileUpload({ onAnalyze }) {
 
     setIsProcessing(true);
     setProgress(0);
-    setStatusText('Uploading file to FastAPI backend...');
+    setStatusText(t('loading'));
     setError('');
 
     try {
@@ -81,12 +83,12 @@ export default function FileUpload({ onAnalyze }) {
           const percent = Math.round((progressEvent.loaded * 100) / progressEvent.total);
           setProgress(percent);
           if (percent >= 100) {
-            setStatusText('Extracting text with PyMuPDF / EasyOCR...');
+            setStatusText(t('processingLeaflet'));
           }
         }
       });
 
-      setStatusText('Extraction completed!');
+      setStatusText(t('uploadSuccessful'));
       setSelectedFile(null);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -96,7 +98,7 @@ export default function FileUpload({ onAnalyze }) {
         onAnalyze(responseData);
       }
     } catch (err) {
-      setError(err.message || 'Failed to upload and extract medicine leaflet.');
+      setError(err.message || t('networkError'));
       setProgress(0);
       setStatusText('');
     } finally {
@@ -132,12 +134,8 @@ export default function FileUpload({ onAnalyze }) {
           <UploadCloud className="h-6 w-6" />
         </div>
 
-        <p className="text-sm font-semibold text-slate-800">
-          Drag and drop your medicine leaflet here
-        </p>
-        <p className="mt-1 text-xs text-slate-500">
-          Supported formats: PDF, JPG, JPEG, PNG (Max 10 MB)
-        </p>
+        <p className="text-sm font-semibold text-slate-800">{t('dragDropText')}</p>
+        <p className="mt-1 text-xs text-slate-500">{t('supportedFormatsText')}</p>
 
         <button
           type="button"
@@ -145,7 +143,7 @@ export default function FileUpload({ onAnalyze }) {
           disabled={isProcessing}
           className="mt-4 inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-slate-50 disabled:opacity-50"
         >
-          Choose File
+          {t('chooseFile')}
         </button>
       </div>
 
@@ -165,7 +163,7 @@ export default function FileUpload({ onAnalyze }) {
               <p className="text-xs text-slate-500 flex items-center gap-1.5">
                 <span>{formatBytes(selectedFile.size)}</span>
                 <CheckCircle2 className="h-3.5 w-3.5 text-teal-600" />
-                <span>Ready to upload</span>
+                <span>{t('readyToUpload')}</span>
               </p>
             </div>
           </div>
@@ -178,7 +176,7 @@ export default function FileUpload({ onAnalyze }) {
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 disabled:opacity-50"
           >
             <Trash2 className="h-3.5 w-3.5" />
-            Remove
+            {t('remove')}
           </button>
         </div>
       )}
@@ -187,7 +185,7 @@ export default function FileUpload({ onAnalyze }) {
       {isProcessing && (
         <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <LoadingSpinner size="sm" label={statusText || 'Processing...'} />
+            <LoadingSpinner size="sm" label={statusText || t('loading')} />
             <span className="text-xs font-semibold text-teal-800">{progress}%</span>
           </div>
           <div className="h-2 w-full overflow-hidden rounded-full bg-teal-100">
@@ -213,7 +211,7 @@ export default function FileUpload({ onAnalyze }) {
         disabled={!selectedFile || isProcessing}
         className="w-full rounded-xl bg-teal-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {isProcessing ? 'Processing Leaflet...' : 'Analyze Leaflet'}
+        {isProcessing ? t('processingLeaflet') : t('analyzeLeaflet')}
       </button>
     </div>
   );
