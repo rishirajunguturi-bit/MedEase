@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   CheckCircle2,
@@ -65,6 +65,7 @@ const SAMPLE_MESSAGES = [
 ];
 
 export default function ChatPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const docId = searchParams.get('doc');
   const { language, setLanguage, t } = useLanguage();
@@ -85,7 +86,10 @@ export default function ChatPage() {
 
   const [messages, setMessages] = useState(SAMPLE_MESSAGES);
   const [isSending, setIsSending] = useState(false);
+  const [isClearing, setIsClearing] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+  const [resetSignal, setResetSignal] = useState(0);
+  const conversationEpochRef = useRef(0);
 
   const [summaryData, setSummaryData] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
@@ -105,6 +109,8 @@ export default function ChatPage() {
   ];
 
   useEffect(() => {
+    let cancelled = false;
+    const loadEpoch = ++conversationEpochRef.current;
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -121,6 +127,7 @@ export default function ChatPage() {
 
           getChatHistory(match.id, convId)
             .then((hist) => {
+              if (cancelled || conversationEpochRef.current !== loadEpoch) return;
               const past = (hist?.messages || []).flatMap((m) => [
                 {
                   id: `${m.message_id}-q`,
@@ -167,6 +174,7 @@ export default function ChatPage() {
           } else {
             identifyMedicine({ documentId: match.id })
               .then((identified) => {
+                if (cancelled) return;
                 setMedInfo(identified);
                 setConfirmForm({
                   medicine_name: identified.brand_name || identified.medicine_name || '',
@@ -182,6 +190,9 @@ export default function ChatPage() {
     } catch {
       // Ignore localStorage parse errors
     }
+    return () => {
+      cancelled = true;
+    };
   }, [docId]);
 
   const loadMedicineIntelligence = async (targetDocId, targetLang) => {
@@ -237,7 +248,11 @@ export default function ChatPage() {
   };
 
   const handleNewConversation = () => {
+    conversationEpochRef.current += 1;
     setErrorMessage('');
+    setIsSending(false);
+    setActiveTab('chat');
+    setResetSignal((n) => n + 1);
     if (!activeDocId) {
       setMessages(SAMPLE_MESSAGES);
       return;
@@ -245,25 +260,63 @@ export default function ChatPage() {
     const fresh =
       typeof crypto !== 'undefined' && crypto.randomUUID
         ? crypto.randomUUID()
-        : `conv-${Date.now()}`;
+        : `conv-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     try {
       sessionStorage.setItem(`medease_conv_${activeDocId}`, fresh);
-    } catch {}
+    } catch {
+      // Ignore sessionStorage errors
+    }
     setConversationId(fresh);
     setMessages([]);
   };
 
   const handleClearConversation = async () => {
+    if (isClearing) return;
+    conversationEpochRef.current += 1;
     setErrorMessage('');
-    if (activeDocId && conversationId) {
-      try {
-        await clearChatHistory(conversationId, activeDocId);
-      } catch {}
+    setIsSending(false);
+    setActiveTab('chat');
+
+    if (!activeDocId || !conversationId) {
+      setMessages(activeDocId ? [] : SAMPLE_MESSAGES);
+      setResetSignal((n) => n + 1);
+      return;
     }
-    setMessages(activeDocId ? [] : SAMPLE_MESSAGES);
+
+    setIsClearing(true);
+    try {
+      await clearChatHistory(conversationId, activeDocId);
+      setMessages([]);
+      setResetSignal((n) => n + 1);
+    } catch (err) {
+      setErrorMessage(err.message || 'Could not clear conversation history. Please try again.');
+    } finally {
+      setIsClearing(false);
+    }
   };
 
+  const handleRemoveStaleDocument = () => {
+    if (!activeDocId) {
+      navigate('/dashboard');
+      return;
+    }
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const next = saved.filter((d) => d.id !== activeDocId);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      sessionStorage.removeItem(`medease_conv_${activeDocId}`);
+    } catch {
+      // Ignore storage errors
+    }
+    navigate('/dashboard');
+  };
+
+  const isMissingIndexError = /faiss index not found|processed chunks not found|document not found/i.test(
+    errorMessage
+  );
+
   const handleSendMessage = async (questionText) => {
+    const sendEpoch = conversationEpochRef.current;
     setErrorMessage('');
     const userMsg = {
       id: `user-${Date.now()}`,
@@ -309,6 +362,10 @@ export default function ChatPage() {
         conversationHistory: recentTurns.slice(-4),
       });
 
+      if (conversationEpochRef.current !== sendEpoch) {
+        return true;
+      }
+
       setMessages((prev) => [
         ...prev,
         {
@@ -330,11 +387,16 @@ export default function ChatPage() {
       ]);
       return true;
     } catch (err) {
+      if (conversationEpochRef.current !== sendEpoch) {
+        return false;
+      }
       setMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
       setErrorMessage(err.message || 'Could not generate an answer. Please try again.');
       return false;
     } finally {
-      setIsSending(false);
+      if (conversationEpochRef.current === sendEpoch) {
+        setIsSending(false);
+      }
     }
   };
 
@@ -397,18 +459,20 @@ export default function ChatPage() {
                 <button
                   type="button"
                   onClick={handleNewConversation}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-forest bg-surface px-2 py-1.5 text-[11px] font-semibold text-forest transition hover:bg-forest-container"
+                  disabled={isClearing}
+                  className="flex items-center justify-center gap-1 rounded-lg border border-forest bg-surface px-2 py-1.5 text-[11px] font-semibold leading-tight text-forest transition hover:bg-forest-container disabled:opacity-50"
                 >
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  {t('newConversation')}
+                  <PlusCircle className="h-3.5 w-3.5 shrink-0" />
+                  <span>{t('newConversation')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleClearConversation}
-                  className="flex items-center justify-center gap-1 rounded-lg border border-sand-border bg-surface px-2 py-1.5 text-[11px] font-semibold text-ink-secondary transition hover:border-danger/30 hover:bg-danger-container hover:text-danger"
+                  disabled={isClearing}
+                  className="flex items-center justify-center gap-1 rounded-lg border border-sand-border bg-surface px-2 py-1.5 text-[11px] font-semibold leading-tight text-ink-secondary transition hover:border-danger/30 hover:bg-danger-container hover:text-danger disabled:opacity-50"
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Clear
+                  <Trash2 className="h-3.5 w-3.5 shrink-0" />
+                  <span>{isClearing ? 'Clearing...' : 'Clear'}</span>
                 </button>
               </div>
             </div>
@@ -650,6 +714,18 @@ export default function ChatPage() {
                   onSendMessage={handleSendMessage}
                   isSending={isSending}
                   errorMessage={errorMessage}
+                  errorAction={
+                    isMissingIndexError ? (
+                      <button
+                        type="button"
+                        onClick={handleRemoveStaleDocument}
+                        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-danger px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+                      >
+                        Remove &amp; Re-upload
+                      </button>
+                    ) : null
+                  }
+                  resetSignal={resetSignal}
                   containerClassName="h-full min-h-[460px] lg:min-h-0"
                 />
               )}
