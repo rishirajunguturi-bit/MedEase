@@ -8,7 +8,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 class Settings(BaseSettings):
     """Application configuration loaded from backend/.env."""
 
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGINS: str = (
+        "http://localhost:5173,http://127.0.0.1:5173,https://medease-frontend-nine.vercel.app"
+    )
     MAX_FILE_SIZE_MB: int = 10
     OCR_LANGUAGES: str = "en"
 

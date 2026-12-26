@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 from app.config import settings
 from app.database.mongodb import db_manager
 
+
 from app.routes import (
     ask,
     compare,
