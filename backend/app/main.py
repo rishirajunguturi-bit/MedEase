@@ -1,6 +1,5 @@
 from contextlib import asynccontextmanager
 import logging
-import threading
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,9 +7,21 @@ from fastapi.responses import JSONResponse
 
 from app.config import settings
 from app.database.mongodb import db_manager
-from app.routes import ask, compare, health, history, identify, medicine, search, symptoms, transcribe, translate, upload
-from app.services.embedding_service import embedding_service
-from app.services.ocr_service import ocr_service
+
+from app.routes import (
+    ask,
+    compare,
+    health,
+    history,
+    identify,
+    medicine,
+    search,
+    symptoms,
+    transcribe,
+    translate,
+    upload,
+)
+
 
 logging.basicConfig(
     level=logging.INFO,
@@ -18,28 +29,29 @@ logging.basicConfig(
 )
 
 
-def _warmup_models() -> None:
-    try:
-        embedding_service.warmup()
-        ocr_service.warmup()
-    except Exception as exc:
-        logging.getLogger(__name__).warning("Model warmup skipped: %s", exc)
-
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Connect to MongoDB during application startup.
     await db_manager.connect()
-    threading.Thread(target=_warmup_models, daemon=True).start()
+
+    # AI models will be initialized when their services actually need them.
     yield
+
+    # Close MongoDB connection during shutdown.
     await db_manager.disconnect()
 
 
 app = FastAPI(
     title="Medicine Leaflet Simplifier API",
-    description="FastAPI backend with PyMuPDF/EasyOCR extraction, SentenceTransformer embeddings, FAISS semantic search, and MongoDB persistence.",
+    description=(
+        "FastAPI backend with PyMuPDF/EasyOCR extraction, "
+        "SentenceTransformer embeddings, FAISS semantic search, "
+        "and MongoDB persistence."
+    ),
     version="0.3.2",
     lifespan=lifespan,
 )
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -52,12 +64,22 @@ app.add_middleware(
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    logging.getLogger(__name__).exception("Unhandled error on %s: %s", request.url.path, exc)
-    return JSONResponse(
-        status_code=500,
-        content={"success": False, "detail": "An unexpected server error occurred."},
+    logging.getLogger(__name__).exception(
+        "Unhandled error on %s: %s",
+        request.url.path,
+        exc,
     )
 
+    return JSONResponse(
+        status_code=500,
+        content={
+            "success": False,
+            "detail": "An unexpected server error occurred.",
+        },
+    )
+
+
+# Register all API routes.
 
 app.include_router(health.router)
 app.include_router(upload.router)
