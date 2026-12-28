@@ -1,10 +1,13 @@
 from contextlib import asynccontextmanager
 import logging
+import time
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from prometheus_client import Gauge
 from prometheus_fastapi_instrumentator import Instrumentator
+import psutil
 
 from app.config import settings
 from app.database.mongodb import db_manager
@@ -55,6 +58,55 @@ app = FastAPI(
 )
 
 Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
+
+# Custom Prometheus metrics for Grafana dashboard cards
+ACTIVE_USERS_5M = Gauge(
+    "medease_active_users_5m",
+    "Unique clients seen in the last 5 minutes",
+)
+CPU_USAGE_PERCENT = Gauge(
+    "medease_cpu_usage_percent",
+    "Current CPU usage percentage",
+)
+MEMORY_USAGE_PERCENT = Gauge(
+    "medease_memory_usage_percent",
+    "Current RAM usage percentage",
+)
+DISK_USAGE_PERCENT = Gauge(
+    "medease_disk_usage_percent",
+    "Current disk usage percentage",
+)
+
+_RECENT_CLIENTS: dict[str, float] = {}
+_ACTIVE_WINDOW_SECONDS = 300
+
+
+@app.middleware("http")
+async def track_grafana_metrics(request: Request, call_next):
+    path = request.url.path
+    if path not in ("/metrics", "/api/health", "/favicon.ico"):
+        now = time.time()
+        forwarded = request.headers.get("x-forwarded-for", "")
+        client_id = forwarded.split(",")[0].strip() if forwarded else (
+            request.client.host if request.client else "unknown"
+        )
+        _RECENT_CLIENTS[client_id] = now
+        cutoff = now - _ACTIVE_WINDOW_SECONDS
+        stale = [k for k, ts in _RECENT_CLIENTS.items() if ts < cutoff]
+        for k in stale:
+            _RECENT_CLIENTS.pop(k, None)
+        ACTIVE_USERS_5M.set(len(_RECENT_CLIENTS))
+    elif path == "/metrics":
+        now = time.time()
+        cutoff = now - _ACTIVE_WINDOW_SECONDS
+        stale = [k for k, ts in _RECENT_CLIENTS.items() if ts < cutoff]
+        for k in stale:
+            _RECENT_CLIENTS.pop(k, None)
+        ACTIVE_USERS_5M.set(len(_RECENT_CLIENTS))
+        CPU_USAGE_PERCENT.set(psutil.cpu_percent(interval=None))
+        MEMORY_USAGE_PERCENT.set(psutil.virtual_memory().percent)
+        DISK_USAGE_PERCENT.set(psutil.disk_usage("/").percent)
+    return await call_next(request)
 
 
 app.add_middleware(
