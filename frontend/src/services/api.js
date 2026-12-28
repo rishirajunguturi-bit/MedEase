@@ -272,6 +272,29 @@ export async function deleteDocument(documentId) {
 }
 
 /**
+ * Rebuild FAISS index from cached extracted text if Render ephemeral storage restarted.
+ */
+export async function restoreDocument({
+  documentId,
+  filename,
+  extractedText,
+  medicineIdentification = null,
+}) {
+  try {
+    const { data } = await apiClient.post('/api/documents/restore', {
+      document_id: documentId,
+      filename,
+      extracted_text: extractedText,
+      medicine_identification: medicineIdentification,
+      user_id: getAnonymousVisitorId(),
+    });
+    return data;
+  } catch (error) {
+    throw new Error(extractApiError(error, 'Could not restore document index.'));
+  }
+}
+
+/**
  * Automatically generate Medicine Overview & Quick Information Card via POST /api/medicine/summary.
  */
 export async function getMedicineSummary({ documentId, language = 'en' }) {

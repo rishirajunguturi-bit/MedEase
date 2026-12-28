@@ -1,16 +1,21 @@
 import shutil
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Dict, List, Optional
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, Query, UploadFile, status
+from pydantic import BaseModel, Field
 
 from app.config import settings
 from app.database.mongodb import db_manager
 from app.models.document import DocumentListResponse, DocumentMetadata
+from app.services.chunking_service import chunking_service
 from app.services.document_service import document_service
+from app.services.embedding_service import embedding_service
 from app.services.job_manager import job_manager
+from app.services.vectorstore_service import vectorstore_service
 from app.utils.file_validator import validate_upload_file
+from app.utils.metadata_manager import metadata_manager
 
 router = APIRouter(prefix="/api", tags=["Upload"])
 
@@ -168,3 +173,55 @@ async def delete_document(
         "deleted_messages": deleted_msgs,
         "message": "Document, vector index, and associated conversation history deleted.",
     }
+
+
+class RestoreDocumentRequest(BaseModel):
+    document_id: str = Field(..., min_length=1)
+    filename: str = Field(..., min_length=1)
+    extracted_text: List[Dict] = Field(..., min_length=1)
+    medicine_identification: Optional[Dict] = None
+    user_id: str = Field(default="default_user")
+
+
+@router.post("/documents/restore")
+async def restore_document_index(request: RestoreDocumentRequest):
+    """
+    Rebuild chunks, embeddings, and FAISS index from already-extracted page text
+    when ephemeral server storage is cleared after a host restart/spin-down.
+    """
+    doc_id = request.document_id.strip()
+    if not doc_id or "/" in doc_id or "\\" in doc_id or ".." in doc_id:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid document_id.")
+
+    if vectorstore_service.index_exists(doc_id) and metadata_manager.load_metadata(doc_id):
+        return {"success": True, "document_id": doc_id, "restored": False}
+
+    chunks = chunking_service.chunk_pages(
+        document_id=doc_id,
+        extracted_pages=request.extracted_text,
+    )
+    if not chunks:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="No valid text chunks could be restored.",
+        )
+
+    embeddings = embedding_service.generate_embeddings(chunks)
+    embedding_dim = int(embeddings.shape[1]) if embeddings.ndim == 2 and len(embeddings) > 0 else 384
+
+    metadata_manager.save_processed_document(
+        document_id=doc_id,
+        filename=request.filename,
+        total_pages=len(request.extracted_text),
+        chunks=chunks,
+        embeddings=embeddings,
+        embedding_model=embedding_service.model_name,
+        embedding_dimension=embedding_dim,
+        medicine_identification=request.medicine_identification,
+    )
+    vectorstore_service.build_index_for_document(
+        document_id=doc_id,
+        filename=request.filename,
+        embedding_model=embedding_service.model_name,
+    )
+    return {"success": True, "document_id": doc_id, "restored": True}

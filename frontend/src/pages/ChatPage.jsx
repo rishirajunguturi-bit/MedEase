@@ -22,6 +22,7 @@ import {
   getDocumentWarnings,
   getMedicineSummary,
   identifyMedicine,
+  restoreDocument,
 } from '../services/api';
 import { useLanguage } from '../utils/i18n';
 
@@ -202,15 +203,41 @@ export default function ChatPage() {
     setWarningsLoading(true);
     setWarningsError('');
 
-    getMedicineSummary({ documentId: targetDocId, language: targetLang })
-      .then((res) => setSummaryData(res))
-      .catch((err) => setSummaryError(err.message || 'Could not load medicine summary.'))
-      .finally(() => setSummaryLoading(false));
+    try {
+      const sumRes = await getMedicineSummary({ documentId: targetDocId, language: targetLang });
+      setSummaryData(sumRes);
+    } catch (err) {
+      if (/not found/i.test(err?.message || '') && (await tryAutoRestore())) {
+        try {
+          const sumRes = await getMedicineSummary({ documentId: targetDocId, language: targetLang });
+          setSummaryData(sumRes);
+        } catch (retryErr) {
+          setSummaryError(retryErr.message || 'Could not load medicine summary.');
+        }
+      } else {
+        setSummaryError(err.message || 'Could not load medicine summary.');
+      }
+    } finally {
+      setSummaryLoading(false);
+    }
 
-    getDocumentWarnings({ documentId: targetDocId, language: targetLang })
-      .then((res) => setWarningsData(res))
-      .catch((err) => setWarningsError(err.message || 'Could not extract warnings.'))
-      .finally(() => setWarningsLoading(false));
+    try {
+      const warnRes = await getDocumentWarnings({ documentId: targetDocId, language: targetLang });
+      setWarningsData(warnRes);
+    } catch (err) {
+      if (/not found/i.test(err?.message || '') && (await tryAutoRestore())) {
+        try {
+          const warnRes = await getDocumentWarnings({ documentId: targetDocId, language: targetLang });
+          setWarningsData(warnRes);
+        } catch (retryErr) {
+          setWarningsError(retryErr.message || 'Could not extract warnings.');
+        }
+      } else {
+        setWarningsError(err.message || 'Could not extract warnings.');
+      }
+    } finally {
+      setWarningsLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -315,6 +342,21 @@ export default function ChatPage() {
     errorMessage
   );
 
+  const tryAutoRestore = async () => {
+    if (!activeDocId || extractedPages.length === 0) return false;
+    try {
+      await restoreDocument({
+        documentId: activeDocId,
+        filename: documentName,
+        extractedText: extractedPages,
+        medicineIdentification: medInfo,
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const handleSendMessage = async (questionText) => {
     const sendEpoch = conversationEpochRef.current;
     setErrorMessage('');
@@ -353,14 +395,36 @@ export default function ChatPage() {
     setMessages((prev) => [...prev, userMsg]);
     setIsSending(true);
     try {
-      const response = await askLeaflet({
-        documentId: activeDocId,
-        conversationId,
-        question: questionText,
-        language,
-        topK: 5,
-        conversationHistory: recentTurns.slice(-4),
-      });
+      let response;
+      try {
+        response = await askLeaflet({
+          documentId: activeDocId,
+          conversationId,
+          question: questionText,
+          language,
+          topK: 5,
+          conversationHistory: recentTurns.slice(-4),
+        });
+      } catch (firstErr) {
+        const msg = firstErr?.message || '';
+        if (/faiss index not found|processed chunks not found|document.*not found/i.test(msg)) {
+          const restored = await tryAutoRestore();
+          if (restored) {
+            response = await askLeaflet({
+              documentId: activeDocId,
+              conversationId,
+              question: questionText,
+              language,
+              topK: 5,
+              conversationHistory: recentTurns.slice(-4),
+            });
+          } else {
+            throw firstErr;
+          }
+        } else {
+          throw firstErr;
+        }
+      }
 
       if (conversationEpochRef.current !== sendEpoch) {
         return true;
