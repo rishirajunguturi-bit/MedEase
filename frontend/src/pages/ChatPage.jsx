@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   Edit3,
   FileText,
   ListChecks,
@@ -832,28 +833,47 @@ export default function ChatPage() {
                   data-lenis-prevent
                   className="h-full overflow-y-auto overscroll-contain rounded-xl border border-sand-border bg-surface p-4 shadow-sm space-y-3"
                 >
-                  <h2 className="flex items-center gap-2 font-display text-sm font-bold text-ink border-b border-sand-border/70 pb-2.5">
-                    <BookOpen className="h-4 w-4 text-forest" aria-hidden="true" />
-                    Uploaded Document Details ({extractedPages.length} {t('pageNumber')})
-                  </h2>
-                  {extractedPages.map((p) => (
-                    <div
-                      key={p.page}
-                      className="rounded-lg border border-sand-border bg-subtle/60 p-3 space-y-1"
-                    >
-                      <div className="flex items-center justify-between text-xs font-semibold text-ink">
-                        <span>
-                          {t('pageNumber')} {p.page}
-                        </span>
-                        <span className="rounded bg-info-container px-2 py-0.5 text-info-ink border border-info-border">
-                          {p.method}
-                        </span>
-                      </div>
-                      <p className="text-xs leading-relaxed text-ink-secondary whitespace-pre-line">
-                        {p.text}
-                      </p>
-                    </div>
-                  ))}
+                  <div className="flex items-center justify-between border-b border-sand-border/70 pb-2.5">
+                    <h2 className="flex items-center gap-2 font-display text-sm font-bold text-ink">
+                      <BookOpen className="h-4 w-4 text-forest" aria-hidden="true" />
+                      Extracted Document Text ({extractedPages.length} {t('pageNumber')})
+                    </h2>
+                    <span className="text-[11px] text-ink-subtle">
+                      Click a page to expand
+                    </span>
+                  </div>
+                  {extractedPages.map((p) => {
+                    const wordCount = (p.text || '').trim().split(/\s+/).filter(Boolean).length;
+                    return (
+                      <details
+                        key={p.page}
+                        className="group rounded-lg border border-sand-border bg-subtle/60 overflow-hidden"
+                      >
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold text-ink hover:bg-subtle transition select-none">
+                          <div className="flex items-center gap-2">
+                            <ChevronDown
+                              className="h-4 w-4 text-ink-subtle transition-transform duration-200 group-open:rotate-180"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {t('pageNumber')} {p.page}
+                            </span>
+                            <span className="text-[11px] font-normal text-ink-subtle">
+                              ({wordCount} words)
+                            </span>
+                          </div>
+                          <span className="rounded bg-info-container px-2 py-0.5 text-[10px] font-semibold text-info-ink border border-info-border">
+                            {p.method}
+                          </span>
+                        </summary>
+                        <div className="border-t border-sand-border/70 bg-surface px-3.5 py-3">
+                          <p className="text-xs leading-relaxed text-ink-secondary whitespace-pre-line font-sans">
+                            {p.text}
+                          </p>
+                        </div>
+                      </details>
+                    );
+                  })}
                 </div>
               )}
             </div>

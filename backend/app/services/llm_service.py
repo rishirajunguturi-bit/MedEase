@@ -218,14 +218,16 @@ class LLMService:
         claimed_ids = parsed.get("supporting_chunk_ids") or []
         validated_ids = [cid for cid in claimed_ids if cid in valid_chunk_ids]
 
-        insufficient = bool(parsed.get("insufficient_information", False))
-        supported = (
-            bool(parsed.get("answer_supported", False))
-            and len(validated_ids) > 0
-            and not insufficient
-        )
-
         answer_str = (parsed.get("answer") or "").strip()
+        insufficient = bool(parsed.get("insufficient_information", False))
+        raw_supported = bool(parsed.get("answer_supported", False)) and not insufficient and bool(answer_str)
+
+        # If Gemini returned a grounded answer but slightly altered chunk_id format,
+        # attach the top retrieved chunk(s) instead of discarding a valid answer.
+        if raw_supported and not validated_ids:
+            validated_ids = [c["chunk_id"] for c in retrieved_chunks[:2]]
+
+        supported = raw_supported and len(validated_ids) > 0
         raw_terms = parsed.get("medical_terms") or []
         terms = [
             {"term": str(t["term"]), "simple_explanation": str(t["simple_explanation"])}

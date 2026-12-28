@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "medease-backend"
+    scheme: https
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["medease-backend-dyyf.onrender.com"]
+
+remote_write:
+  - url: https://prometheus-prod-43-prod-ap-south-1.grafana.net/api/prom/push
+    basic_auth:
+      username: "3886631"
+      # Replace with your Grafana Cloud API token (do NOT commit your real token to Git!)
+      password: "YOUR_GRAFANA_API_TOKEN"
