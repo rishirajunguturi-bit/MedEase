@@ -12,7 +12,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { clearChatHistory, deleteDocument, getChatHistory } from '../services/api';
-import { RECENT_DOCS_KEY } from '../utils/session';
+import { emitActivityChanged, RECENT_DOCS_KEY } from '../utils/session';
 
 export default function HistoryPage() {
   const navigate = useNavigate();
@@ -98,6 +98,7 @@ export default function HistoryPage() {
     try {
       await clearChatHistory(conv.conversationId, conv.documentId);
       setConversations((prev) => prev.filter((c) => c.conversationId !== conv.conversationId));
+      emitActivityChanged();
     } catch (err) {
       setError(err.message || 'Could not delete conversation.');
     } finally {
@@ -113,6 +114,7 @@ export default function HistoryPage() {
       setDocs(updated);
       localStorage.setItem(RECENT_DOCS_KEY, JSON.stringify(updated));
       setConversations((prev) => prev.filter((c) => c.documentId !== docId));
+      emitActivityChanged();
     } catch (err) {
       setError(err.message || 'Could not delete document.');
     } finally {

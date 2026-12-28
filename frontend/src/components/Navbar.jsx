@@ -16,7 +16,11 @@ import {
 } from 'lucide-react';
 import { getChatHistory } from '../services/api';
 import { useLanguage } from '../utils/i18n';
-import { getSymptomSessionSummaries, RECENT_DOCS_KEY } from '../utils/session';
+import {
+  ACTIVITY_CHANGED_EVENT,
+  getSymptomSessionSummaries,
+  RECENT_DOCS_KEY,
+} from '../utils/session';
 import LanguageSelector from './LanguageSelector';
 
 export default function Navbar({ expanded = false, onExpandChange }) {
@@ -31,41 +35,53 @@ export default function Navbar({ expanded = false, onExpandChange }) {
   }, [location.pathname]);
 
   useEffect(() => {
-    let localDocs = [];
-    try {
-      const saved = localStorage.getItem(RECENT_DOCS_KEY);
-      localDocs = saved ? JSON.parse(saved) : [];
-    } catch {
-      localDocs = [];
-    }
+    let cancelled = false;
 
-    setRecentSymptoms(getSymptomSessionSummaries().slice(0, 2));
+    const loadRecentActivity = () => {
+      let localDocs = [];
+      try {
+        const saved = localStorage.getItem(RECENT_DOCS_KEY);
+        localDocs = saved ? JSON.parse(saved) : [];
+      } catch {
+        localDocs = [];
+      }
 
-    if (localDocs.length > 0) {
-      Promise.all(
-        localDocs.slice(0, 4).map((d) =>
-          getChatHistory(d.id)
-            .then((res) => res?.messages || [])
-            .catch(() => [])
-        )
-      ).then((results) => {
-        const flat = results.flat();
-        const seen = new Set();
-        const unique = [];
-        for (const m of flat.sort(
-          (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
-        )) {
-          const cid = m.conversation_id || m.document_id;
-          if (!seen.has(cid)) {
-            seen.add(cid);
-            unique.push(m);
+      setRecentSymptoms(getSymptomSessionSummaries().slice(0, 2));
+
+      if (localDocs.length > 0) {
+        Promise.all(
+          localDocs.slice(0, 4).map((d) =>
+            getChatHistory(d.id)
+              .then((res) => res?.messages || [])
+              .catch(() => [])
+          )
+        ).then((results) => {
+          if (cancelled) return;
+          const flat = results.flat();
+          const seen = new Set();
+          const unique = [];
+          for (const m of flat.sort(
+            (a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0)
+          )) {
+            const cid = m.conversation_id || m.document_id;
+            if (!seen.has(cid)) {
+              seen.add(cid);
+              unique.push(m);
+            }
           }
-        }
-        setRecentChats(unique.slice(0, 2));
-      });
-    } else {
-      setRecentChats([]);
-    }
+          setRecentChats(unique.slice(0, 2));
+        });
+      } else {
+        setRecentChats([]);
+      }
+    };
+
+    loadRecentActivity();
+    window.addEventListener(ACTIVITY_CHANGED_EVENT, loadRecentActivity);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(ACTIVITY_CHANGED_EVENT, loadRecentActivity);
+    };
   }, [location.pathname]);
 
   const navItems = [
