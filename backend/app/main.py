@@ -1,10 +1,13 @@
 from contextlib import asynccontextmanager
 import logging
+import os
+import secrets
 import time
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from prometheus_client import Gauge
 from prometheus_fastapi_instrumentator import Instrumentator
 import psutil
@@ -57,7 +60,36 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-Instrumentator().instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
+_metrics_security = HTTPBasic(auto_error=False)
+
+
+def verify_metrics_auth(credentials: HTTPBasicCredentials | None = Depends(_metrics_security)):
+    expected_user = os.getenv("METRICS_USERNAME", "").strip()
+    expected_pass = os.getenv("METRICS_PASSWORD", "").strip()
+    if not expected_user or not expected_pass:
+        return  # No auth configured — keep /metrics open for local/dev use
+    if credentials is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Metrics authentication required",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+    valid_user = secrets.compare_digest(credentials.username, expected_user)
+    valid_pass = secrets.compare_digest(credentials.password, expected_pass)
+    if not (valid_user and valid_pass):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid metrics credentials",
+            headers={"WWW-Authenticate": "Basic"},
+        )
+
+
+Instrumentator().instrument(app).expose(
+    app,
+    endpoint="/metrics",
+    include_in_schema=False,
+    dependencies=[Depends(verify_metrics_auth)],
+)
 
 # Custom Prometheus metrics for Grafana dashboard cards
 ACTIVE_USERS_5M = Gauge(
@@ -84,12 +116,16 @@ _ACTIVE_WINDOW_SECONDS = 300
 @app.middleware("http")
 async def track_grafana_metrics(request: Request, call_next):
     path = request.url.path
-    if path not in ("/metrics", "/api/health", "/favicon.ico"):
+    if path not in ("/metrics", "/api/health", "/favicon.ico") and request.method != "OPTIONS":
         now = time.time()
-        forwarded = request.headers.get("x-forwarded-for", "")
-        client_id = forwarded.split(",")[0].strip() if forwarded else (
-            request.client.host if request.client else "unknown"
-        )
+        visitor_id = request.headers.get("x-visitor-id", "").strip()
+        if visitor_id:
+            client_id = visitor_id[:128]
+        else:
+            forwarded = request.headers.get("x-forwarded-for", "")
+            client_id = forwarded.split(",")[0].strip() if forwarded else (
+                request.client.host if request.client else "unknown"
+            )
         _RECENT_CLIENTS[client_id] = now
         cutoff = now - _ACTIVE_WINDOW_SECONDS
         stale = [k for k, ts in _RECENT_CLIENTS.items() if ts < cutoff]

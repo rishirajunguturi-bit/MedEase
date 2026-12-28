@@ -8,6 +8,12 @@ const apiClient = axios.create({
   timeout: 120000,
 });
 
+apiClient.interceptors.request.use((config) => {
+  config.headers = config.headers || {};
+  config.headers['X-Visitor-Id'] = getAnonymousVisitorId();
+  return config;
+});
+
 function extractApiError(error, fallbackMessage) {
   if (error.code === 'ECONNABORTED') {
     return 'Request timed out while waiting for the server. Please try again.';
