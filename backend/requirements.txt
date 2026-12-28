@@ -22,3 +22,4 @@ motor==3.6.0
 httpx==0.28.1
 pytest==8.3.4
 prometheus-fastapi-instrumentator==7.0.0
+psutil==6.1.1
