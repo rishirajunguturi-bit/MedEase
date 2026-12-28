@@ -1,6 +1,17 @@
 const VISITOR_ID_KEY = 'medease_anonymous_visitor_id';
 const SYMPTOM_SESSIONS_KEY = 'medease_symptom_sessions';
 export const RECENT_DOCS_KEY = 'medicine_simplifier_recent_docs';
+export const ACTIVITY_CHANGED_EVENT = 'medease:activity-changed';
+
+export function emitActivityChanged() {
+  try {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(ACTIVITY_CHANGED_EVENT));
+    }
+  } catch {
+    // Ignore event dispatch errors
+  }
+}
 
 export function getAnonymousVisitorId() {
   try {
@@ -38,6 +49,7 @@ export function saveSymptomSessionSummary({ sessionId, summary, urgencyLevel }) 
     };
     const next = [entry, ...existing.filter((s) => s.sessionId !== sessionId)].slice(0, 8);
     sessionStorage.setItem(SYMPTOM_SESSIONS_KEY, JSON.stringify(next));
+    emitActivityChanged();
   } catch {
     // Ignore storage errors
   }
@@ -46,6 +58,7 @@ export function saveSymptomSessionSummary({ sessionId, summary, urgencyLevel }) 
 export function clearSymptomSessionSummaries() {
   try {
     sessionStorage.removeItem(SYMPTOM_SESSIONS_KEY);
+    emitActivityChanged();
   } catch {
     // Ignore storage errors
   }

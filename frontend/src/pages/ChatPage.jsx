@@ -25,6 +25,7 @@ import {
   restoreDocument,
 } from '../services/api';
 import { useLanguage } from '../utils/i18n';
+import { emitActivityChanged } from '../utils/session';
 
 const STORAGE_KEY = 'medicine_simplifier_recent_docs';
 
@@ -315,6 +316,7 @@ export default function ChatPage() {
       await clearChatHistory(conversationId, activeDocId);
       setMessages([]);
       setResetSignal((n) => n + 1);
+      emitActivityChanged();
     } catch (err) {
       setErrorMessage(err.message || 'Could not clear conversation history. Please try again.');
     } finally {
@@ -332,6 +334,7 @@ export default function ChatPage() {
       const next = saved.filter((d) => d.id !== activeDocId);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       sessionStorage.removeItem(`medease_conv_${activeDocId}`);
+      emitActivityChanged();
     } catch {
       // Ignore storage errors
     }
@@ -449,6 +452,7 @@ export default function ChatPage() {
           informationSources: response.information_sources || [],
         },
       ]);
+      emitActivityChanged();
       return true;
     } catch (err) {
       if (conversationEpochRef.current !== sendEpoch) {
