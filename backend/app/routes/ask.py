@@ -165,11 +165,15 @@ async def _finalize_multilingual_response(
             final_answer = translation_service.translate_explanation(english_answer, target_code)
             if safety_notice:
                 final_safety_notice = translation_service.translate_explanation(safety_notice, target_code)
-            translated_terms = []
-            for item in final_terms:
-                exp_tr = translation_service.translate_explanation(item.simple_explanation, target_code)
-                translated_terms.append(MedicalTermItem(term=item.term, simple_explanation=exp_tr))
-            final_terms = translated_terms
+            if final_terms:
+                joined_terms = "\n".join(item.simple_explanation for item in final_terms)
+                tr_terms = translation_service.translate_explanation(joined_terms, target_code)
+                parsed_terms = [line.strip() for line in tr_terms.splitlines() if line.strip()]
+                if len(parsed_terms) == len(final_terms):
+                    final_terms = [
+                        MedicalTermItem(term=item.term, simple_explanation=exp_tr)
+                        for item, exp_tr in zip(final_terms, parsed_terms)
+                    ]
             if final_followups:
                 joined_fu = "\n".join(final_followups)
                 tr_fu = translation_service.translate_explanation(joined_fu, target_code)

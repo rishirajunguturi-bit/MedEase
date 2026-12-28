@@ -196,7 +196,7 @@ export default function FileUpload({ onAnalyze }) {
         }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
-        className={`rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
+        className={`rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
           isDragging
             ? 'border-forest bg-forest-container/70'
             : 'border-sand-outline/60 bg-subtle/50 hover:border-forest'
@@ -211,14 +211,14 @@ export default function FileUpload({ onAnalyze }) {
           disabled={isProcessing}
         />
 
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-forest-container text-forest">
-          <UploadCloud className="h-6 w-6" />
+        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-forest-container text-forest">
+          <UploadCloud className="h-5 w-5" />
         </div>
 
         <p className="text-sm font-semibold text-ink">{t('dragDropText')}</p>
-        <p className="mt-1 text-xs text-ink-subtle">{t('supportedFormatsText')}</p>
+        <p className="mt-0.5 text-xs text-ink-subtle">{t('supportedFormatsText')}</p>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}

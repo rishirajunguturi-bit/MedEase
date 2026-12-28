@@ -159,7 +159,7 @@ async def delete_document(
             pass
 
     # Delete processed chunks/embeddings and FAISS index directories
-    for base_dir in (settings.PROCESSED_DIR / "documents" / doc_id, settings.VECTORSTORE_DIR / "documents" / doc_id):
+    for base_dir in (settings.PROCESSED_DIR / doc_id, settings.VECTORSTORE_DIR / doc_id):
         if base_dir.exists() and base_dir.is_dir():
             shutil.rmtree(base_dir, ignore_errors=True)
 

@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 import logging
+import re
 import time
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
@@ -24,6 +25,50 @@ class DocumentService:
     Coordinates extraction (with OCR confidence), section-aware chunking,
     embeddings, medicine identification, and FAISS indexing with structured timing.
     """
+
+    MEDICINE_KEYWORD_PATTERNS = (
+        r"\b(tablets?|capsules?|syrup|suspension|ointment|injection|drops|gel|cream)\b",
+        r"\b(dosage|dose|indications?|side effects?|adverse reactions?|contraindications?)\b",
+        r"\b(warnings?|precautions?|interactions?|storage|store below|keep out of reach)\b",
+        r"\b(active ingredients?|composition|each\s+(?:film[- ]coated\s+)?(?:tablet|capsule|ml)\s+contains)\b",
+        r"\b(leaflet|package insert|patient information|prescription|physician|pharmacist)\b",
+        r"\b(mfg\.?\s*(?:lic|date)|exp\.?\s*date|batch\s*no|b\.?\s*no|mrp|pharma(?:ceuticals?)?|laboratories)\b",
+        r"\b\d+(?:\.\d+)?\s*(?:mg|mcg|iu)\b",
+        r"\b(sustained[- ]release|extended[- ]release|film[- ]coated|oral use|for external use)\b",
+    )
+
+    @classmethod
+    def _is_valid_medicine_document(cls, text: str, med_info: Optional[Dict]) -> bool:
+        """
+        Verify that extracted text genuinely belongs to a medicine leaflet or packaging
+        rather than unrelated text (notes, receipts, memes, random screenshots).
+        """
+        info = med_info or {}
+        has_brand = bool((info.get("brand_name") or info.get("medicine_name") or "").strip())
+        has_ingredient = bool((info.get("active_ingredient") or "").strip())
+        has_combo = bool(info.get("combination_ingredients"))
+        has_strength = bool((info.get("strength") or "").strip())
+        has_form = bool((info.get("dosage_form") or "").strip())
+        id_status = (info.get("identification_status") or "").lower()
+
+        lowered = (text or "").lower()
+        keyword_hits = sum(
+            1 for pattern in cls.MEDICINE_KEYWORD_PATTERNS if re.search(pattern, lowered)
+        )
+
+        # Clearly identified medicine with at least a brand or active ingredient
+        if id_status == "identified" and (has_brand or has_ingredient or has_combo):
+            return True
+
+        # Ambiguous OCR on a real strip/leaflet still has medicine signals
+        if (has_brand or has_ingredient or has_combo) and (has_strength or has_form or keyword_hits >= 1):
+            return True
+
+        # Fallback keyword verification when Gemini identification is unavailable
+        if keyword_hits >= 2:
+            return True
+
+        return False
 
     def process_document(
         self,
@@ -137,6 +182,20 @@ class DocumentService:
             )
             embeddings = emb_future.result()
             medicine_identification = id_future.result()
+
+        # Reject documents that are clearly not medicine leaflets or packaging
+        if not self._is_valid_medicine_document(combined_preview, medicine_identification):
+            try:
+                file_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=(
+                    "This file does not appear to be a medicine leaflet or packaging. "
+                    "Please upload a clear PDF or photo of a medicine leaflet, tablet strip, or box."
+                ),
+            )
 
         if progress_callback:
             progress_callback("INDEXING")
